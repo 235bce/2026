@@ -35,8 +35,9 @@ const QUESTIONS = [
   {
     q: "剣道資格で所持しているのは何？",
     choices: ["一級", "初段", "二段", "三段"],
-    answer: 0,
-    exp: ""
+    answer: 2,
+    fixed: true,
+    exp: "中学の間に二段まで取ることができた。"
   },
   {
     q: "高校時代の部活は何？",
