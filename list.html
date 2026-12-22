@@ -57,8 +57,7 @@ const tbody = $('listBody');
 
 QUESTIONS.forEach((item, i) => {
   const a = answers[i];
-  let mark = '-';
-  if (a && !a.skip) mark = a.ok ? '○' : '×';
+  const mark = a ? (a.ok ? '○' : '×') : '-';
 
   const tr = document.createElement('tr');
 
@@ -81,7 +80,7 @@ QUESTIONS.forEach((item, i) => {
 });
 
 function resetQuiz() {
-  if (confirm('回答内容を消して、最初からやり直す。よろしいか。')) {
+  if (confirm('回答内容を削除して、最初からやり直します。よろしいですか。')) {
     localStorage.removeItem(STATE_KEY);
     location.href = 'index.html';
   }

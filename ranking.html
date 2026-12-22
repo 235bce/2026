@@ -20,8 +20,14 @@
 
 <h1>ランキング</h1>
 
-<div class="card" id="rank">
-  <p class="muted">ランキングを読み込み中です。</p>
+<div class="card">
+  <h2 id="titleLimit">最初の問題までのランキング</h2>
+  <div id="rank-limit"><p class="muted">ランキングを読み込み中です。</p></div>
+</div>
+
+<div class="card">
+  <h2>全問のランキング</h2>
+  <div id="rank-all"><p class="muted">ランキングを読み込み中です。</p></div>
 </div>
 
 <div class="row">
@@ -30,31 +36,32 @@
 </div>
 
 <script>
+const LIMIT = 10;  // index.html と同じ値にする
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwSkQiE2v7xl7yo2WFPZCpTO3EWNOH6pzUiHmT7rQCiVwsOuidDOj_TK1DO6pKCu6C7NA/exec';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-async function loadRanking() {
+function rankingTable(list) {
+  if (list.length === 0) return '<p class="muted">まだ記録がありません。</p>';
+  const rows = list.map((r, i) =>
+    `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.correct}</td><td>${r.total}</td><td>${esc(r.date)}</td></tr>`
+  ).join('');
+  return `<table><tr><th>順位</th><th>名前</th><th>正解</th><th>回答数</th><th>日付</th></tr>${rows}</table>`;
+}
+
+async function loadRanking(kind, elId) {
   try {
-    const r = await fetch(`${GAS_URL}?action=list`);
+    const r = await fetch(`${GAS_URL}?action=list&kind=${kind}`);
     const d = await r.json();
     if (!d.ok) throw new Error('ranking');
-    const list = d.list;
-    if (list.length === 0) {
-      document.getElementById('rank').innerHTML = '<p class="muted">まだ記録がありません。</p>';
-      return;
-    }
-    const rows = list.map((x, i) =>
-      `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${x.correct}</td><td>${x.total}</td><td>${esc(x.date)}</td></tr>`
-    ).join('');
-    document.getElementById('rank').innerHTML =
-      `<h2>上位10件</h2>
-       <table><tr><th>順位</th><th>名前</th><th>正解</th><th>回答数</th><th>日付</th></tr>${rows}</table>`;
+    document.getElementById(elId).innerHTML = rankingTable(d.list);
   } catch (e) {
-    document.getElementById('rank').innerHTML = '<p class="muted">ランキングの取得に失敗しました。</p>';
+    document.getElementById(elId).innerHTML = '<p class="muted">ランキングの取得に失敗しました。</p>';
   }
 }
 
-loadRanking();
+document.getElementById('titleLimit').textContent = `最初の${LIMIT}問までのランキング`;
+loadRanking('limit', 'rank-limit');
+loadRanking('all', 'rank-all');
 </script>
 </body>
 </html>
