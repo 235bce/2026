@@ -45,10 +45,11 @@
 <h1>私に関するクイズ</h1>
 
 <div id="startView" class="card">
-  <p>名前を入力して、スタートを押してください。</p>
+  <p>名前を入力して、スタートを押してください。ランキングに反映されます。</p>
   <input id="nameInput" placeholder="名前（ランキング用）" maxlength="12">
   <div class="row">
     <button onclick="showRanking()">ランキングを見る</button>
+    <button onclick="openList()">問題一覧を見る</button>
     <button onclick="start()">スタート</button>
   </div>
 </div>
@@ -176,11 +177,11 @@ function openList() {
   tbody.innerHTML = '';
   QUESTIONS.forEach((item, i) => {
     const a = answers[i];
-    const mark = !a ? '未回答' : (a.skip ? 'スキップ' : (a.ok ? '○' : '×'));
+    const mark = !a ? '-' : (a.skip ? '-' : (a.ok ? '○' : '×'));
     const tr = document.createElement('tr');
 
     const tdNo = document.createElement('td');
-    tdNo.textContent = `第${i + 1}問`;
+    tdNo.textContent = `${i + 1}`;
 
     const tdQ = document.createElement('td');
     const btn = document.createElement('button');
