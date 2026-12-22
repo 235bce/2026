@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KILLAのクイズ ランキング</title>
+<style>
+  body { font-family: sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; line-height: 1.6; color: #222; background: #fff; text-align: left; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.15rem; }
+  .card { border: 1px solid #ccc; border-radius: 6px; padding: 16px; margin-top: 12px; }
+  .muted { color: #666; font-size: 0.9rem; }
+  a.btn { font-size: 1rem; padding: 8px 14px; border: 1px solid #666; border-radius: 4px; background: #fff; color: #222; text-decoration: none; display: inline-block; }
+  .row { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+
+<h1>ランキング</h1>
+
+<div class="card" id="rank">
+  <p class="muted">ランキングを読み込み中です。</p>
+</div>
+
+<div class="row">
+  <a class="btn" href="index.html">クイズに戻る</a>
+  <a class="btn" href="list.html">問題一覧</a>
+</div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwSkQiE2v7xl7yo2WFPZCpTO3EWNOH6pzUiHmT7rQCiVwsOuidDOj_TK1DO6pKCu6C7NA/exec';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function loadRanking() {
+  try {
+    const r = await fetch(`${GAS_URL}?action=list`);
+    const d = await r.json();
+    if (!d.ok) throw new Error('ranking');
+    const list = d.list;
+    if (list.length === 0) {
+      document.getElementById('rank').innerHTML = '<p class="muted">まだ記録がありません。</p>';
+      return;
+    }
+    const rows = list.map((x, i) =>
+      `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${x.correct}</td><td>${x.total}</td><td>${esc(x.date)}</td></tr>`
+    ).join('');
+    document.getElementById('rank').innerHTML =
+      `<h2>上位10件</h2>
+       <table><tr><th>順位</th><th>名前</th><th>正解</th><th>回答数</th><th>日付</th></tr>${rows}</table>`;
+  } catch (e) {
+    document.getElementById('rank').innerHTML = '<p class="muted">ランキングの取得に失敗しました。</p>';
+  }
+}
+
+loadRanking();
+</script>
+</body>
+</html>

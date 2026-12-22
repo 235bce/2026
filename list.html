@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KILLAのクイズ 問題一覧</title>
+<style>
+  body { font-family: sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; line-height: 1.6; color: #222; background: #fff; text-align: left; }
+  h1 { font-size: 1.4rem; }
+  .card { border: 1px solid #ccc; border-radius: 6px; padding: 16px; margin-top: 12px; }
+  button, a.btn { font-size: 1rem; padding: 8px 14px; cursor: pointer; border: 1px solid #666; border-radius: 4px; background: #fff; color: #222; text-decoration: none; display: inline-block; box-sizing: border-box; }
+  .row { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; font-size: 0.95rem; vertical-align: middle; }
+  th.col-num, td.col-num, th.col-mark, td.col-mark {
+    width: 4.5em; min-width: 4.5em; text-align: center; white-space: nowrap;
+  }
+  td a { color: #135; }
+</style>
+</head>
+<body>
+
+<h1>問題一覧</h1>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th class="col-num">番号</th><th>問題</th><th class="col-mark">状態</th></tr>
+    </thead>
+    <tbody id="listBody"></tbody>
+  </table>
+
+  <div class="row">
+    <a class="btn" href="index.html">クイズに戻る</a>
+    <a class="btn" href="ranking.html">ランキング</a>
+    <button onclick="resetQuiz()">最初からやり直す</button>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+const STATE_KEY = 'killaQuizState';
+const $ = id => document.getElementById(id);
+
+function loadAnswers() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STATE_KEY));
+    return (s && s.answers) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+const answers = loadAnswers();
+const tbody = $('listBody');
+
+QUESTIONS.forEach((item, i) => {
+  const a = answers[i];
+  let mark = '-';
+  if (a && !a.skip) mark = a.ok ? '○' : '×';
+
+  const tr = document.createElement('tr');
+
+  const tdNo = document.createElement('td');
+  tdNo.className = 'col-num';
+  tdNo.textContent = i + 1;
+
+  const tdQ = document.createElement('td');
+  const link = document.createElement('a');
+  link.href = `index.html?q=${i}`;
+  link.textContent = item.q;
+  tdQ.appendChild(link);
+
+  const tdMark = document.createElement('td');
+  tdMark.className = 'col-mark';
+  tdMark.textContent = mark;
+
+  tr.append(tdNo, tdQ, tdMark);
+  tbody.appendChild(tr);
+});
+
+function resetQuiz() {
+  if (confirm('回答内容を消して、最初からやり直す。よろしいか。')) {
+    localStorage.removeItem(STATE_KEY);
+    location.href = 'index.html';
+  }
+}
+</script>
+</body>
+</html>
