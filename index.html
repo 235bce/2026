@@ -8,15 +8,15 @@
 </head>
 <body>
 
-<h1>KILLAのクイズ</h1>
+<h1>私に関するクイズ</h1>
 
 <div id="startView" class="card hidden">
   <div class="row">
-    <button class="start-btn" onclick="start()">スタート</button>
-  </div>
-  <div class="row">
     <a class="btn" href="ranking.html">ランキング</a>
     <a class="btn" href="list.html">問題一覧</a>
+  </div>
+  <div class="row">
+    <button class="start-btn" onclick="start()">スタート</button>
   </div>
 </div>
 
@@ -43,8 +43,10 @@
 
 <script src="questions.js"></script>
 <script>
-const LIMIT = 10;       // 「ここでやめる」を出す回答数であり、ランキングの「最初の○問」にもなる。公開前に30へ戻す。GAS・ranking.htmlも同じ値にする
-const BASIC_COUNT = 10; // 先頭からこの問題数は基本問題として固定順で出す。残りはプレイごとにランダムに並べる
+const LIMIT = 10;        // 「ここでやめる」を出す回答数であり、ランキングの「最初の○問」にもなる。公開前に30へ戻す。GAS・ranking.htmlも同じ値にする
+const BASIC_COUNT = 10;  // 先頭からこの問題数は基本問題として固定順で出す
+const LEVEL_MAX = 5;     // 難易度の上限
+const DEFAULT_LEVEL = 3; // difficulty が未設定の問題の難易度
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwSkQiE2v7xl7yo2WFPZCpTO3EWNOH6pzUiHmT7rQCiVwsOuidDOj_TK1DO6pKCu6C7NA/exec';
 const STATE_KEY = 'killaQuizState';
 const TOTAL = QUESTIONS.length;
@@ -73,27 +75,54 @@ function saveState() {
   localStorage.setItem(STATE_KEY, JSON.stringify(state));
 }
 
+// 問題の属性
+function levelOf(qi) {
+  const d = Number(QUESTIONS[qi].difficulty);
+  return Number.isInteger(d) ? Math.min(Math.max(d, 1), LEVEL_MAX) : DEFAULT_LEVEL;
+}
+
+function catOf(qi) {
+  return QUESTIONS[qi].category || '未分類';
+}
+
+function stars(n) {
+  return '★'.repeat(n) + '☆'.repeat(LEVEL_MAX - n);
+}
+
 // 6文字の番号を作る
 function makeCode() {
   const b = crypto.getRandomValues(new Uint8Array(6));
   return [...b].map(x => CODE_CHARS[x % CODE_CHARS.length]).join('');
 }
 
-// Fisher-Yates で 0〜n-1 の並びをランダムに作る
-function shuffledOrder(n) {
-  const a = [...Array(n).keys()];
-  for (let i = n - 1; i > 0; i--) {
+// Fisher-Yates で配列をランダムに並べ替えた新しい配列を返す
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
 }
 
-// 先頭の基本問題は固定、残りはランダムに並べる
+// 0〜n-1 の並びをランダムに作る
+function shuffledOrder(n) {
+  return shuffleArray([...Array(n).keys()]);
+}
+
+// 先頭の基本問題は固定。残りは難易度の低い順にまとめ、同じ難易度の中だけランダムに並べる
 function makeQOrder() {
   const basic = [...Array(Math.min(BASIC_COUNT, TOTAL)).keys()];
-  const rest = shuffledOrder(TOTAL - basic.length).map(i => i + basic.length);
-  return basic.concat(rest);
+  const groups = {};
+  for (let qi = basic.length; qi < TOTAL; qi++) {
+    const d = levelOf(qi);
+    (groups[d] = groups[d] || []).push(qi);
+  }
+  const ordered = Object.keys(groups)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .flatMap(d => shuffleArray(groups[d]));
+  return basic.concat(ordered);
 }
 
 function ensureQOrder() {
@@ -141,6 +170,21 @@ function tally() {
     }
   });
   return { total, correct, limitTotal, limitCorrect };
+}
+
+// キーごと（難易度・分野など）の正解数と回答数を数える
+function breakdown(keyOf) {
+  const m = new Map();
+  state.qOrder.forEach(qi => {
+    const a = state.answers[qi];
+    if (!a) return;
+    const k = keyOf(qi);
+    const v = m.get(k) || { total: 0, correct: 0 };
+    v.total++;
+    if (a.ok) v.correct++;
+    m.set(k, v);
+  });
+  return m;
 }
 
 // 未回答の最初の表示位置。なければ -1
@@ -199,8 +243,13 @@ function render() {
   const item = QUESTIONS[qi];
   const a = state.answers[qi];
   const order = state.orders[qi];
+  const lv = levelOf(qi);
 
-  $('progress').textContent = `第${state.idx + 1}問 / 全${TOTAL}問`;
+  // 難易度に応じてカードの背景を濃くする
+  const qv = $('quizView');
+  for (let l = 1; l <= LEVEL_MAX; l++) qv.classList.toggle('lv' + l, l === lv);
+
+  $('progress').innerHTML = `第${state.idx + 1}問 / 全${TOTAL}問<span class="level">難易度 ${stars(lv)}</span>`;
   $('code').textContent = state.id;
   $('question').textContent = item.q;
 
@@ -218,7 +267,7 @@ function render() {
     box.appendChild(b);
   });
 
-  $('feedback').textContent = a ? (a.ok ? '正解' : '不正解') : '';
+  $('feedback').textContent = a ? (a.ok ? '正解です。' : '不正解です。') : '';
   $('explanation').textContent = a ? `解説：${item.exp}` : '';
   $('explanation').classList.toggle('hidden', !a);
   updateNav();
@@ -254,11 +303,28 @@ function stopPlay() {
   showResult();
 }
 
+// 内訳の一行（ラベル・バー・正解数）を作る
+function barList(map, labelOf, sortNum) {
+  if (map.size === 0) return '<p class="muted">まだ回答がありません。</p>';
+  let entries = [...map.entries()];
+  if (sortNum) entries.sort((a, b) => a[0] - b[0]);
+  return entries.map(([k, v]) => {
+    const r = Math.round(v.correct / v.total * 100);
+    return `<div class="bar-row">
+      <div>${labelOf(k)}</div>
+      <div class="bar"><div class="bar-fill" style="width:${r}%"></div></div>
+      <div class="bar-num">${v.correct}/${v.total}（${r}%）</div>
+    </div>`;
+  }).join('');
+}
+
 function showResult() {
   const t = tally();
   const u = firstUnanswered();
   const rate = t.total ? Math.round(t.correct / t.total * 100) : 0;
   const limitRate = t.limitTotal ? Math.round(t.limitCorrect / t.limitTotal * 100) : 0;
+  const byLevel = breakdown(levelOf);
+  const byCat = breakdown(catOf);
 
   show('resultView');
   $('resultView').innerHTML = `
@@ -284,12 +350,18 @@ function showResult() {
       </div>
     </div>
 
+    <h3>難易度別</h3>
+    ${barList(byLevel, k => `<span class="level">${stars(k)}</span>`, true)}
+
+    <h3>分野別</h3>
+    ${barList(byCat, k => esc(k), false)}
+
     ${u === -1
       ? '<p class="muted">全問に回答しています。</p>'
       : `<p class="unanswered">未回答の問題が${TOTAL - t.total}問あります。</p>`}
 
     <div class="row">
-      ${u === -1 ? '' : '<button onclick="resume()">つづきから</button>'}
+      ${u === -1 ? '' : '<button onclick="resume()">続きから解く</button>'}
       <button onclick="resetQuiz()">リセットして最初から</button>
     </div>
     <div class="row">
