@@ -80,6 +80,7 @@ tr.me { background: var(--theme-light); font-weight: bold; }
 .card.lv2 { background: #E3F3FC; }
 .card.lv3 { background: #CDEBFA; }
 .card.lv4 { background: #A9DDF7; }
+.card.lv5 { background: #7FCBF2; }
 .level { font-size: 0.9rem; color: var(--theme-dark); letter-spacing: 0.05em; }
 
 /* 結果画面：難易度・分野の内訳 */
