@@ -20,7 +20,7 @@ const QUESTIONS = [
     choices: ["春", "夏", "秋", "冬"],
     answer: 3,
     fixed: true,
-    exp: "もちろんね。"
+    exp: "空気が澄んでいるし、ツンと来る感じの寒さも好き。自分の誕生日があるというのはあまり関係ない。"
   },
   {
     category: "プロフィール",
