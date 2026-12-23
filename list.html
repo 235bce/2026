@@ -4,22 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KILLAのクイズ 問題一覧</title>
-<style>
-  body { font-family: sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; line-height: 1.6; color: #222; background: #fff; text-align: left; }
-  h1 { font-size: 1.4rem; }
-  .card { border: 1px solid #ccc; border-radius: 6px; padding: 16px; margin-top: 12px; }
-  .muted { color: #666; font-size: 0.9rem; }
-  button, a.btn { font-size: 1rem; padding: 8px 14px; cursor: pointer; border: 1px solid #666; border-radius: 4px; background: #fff; color: #222; text-decoration: none; display: inline-block; box-sizing: border-box; }
-  .row { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-  code { font-size: 0.95rem; letter-spacing: 0.1em; }
-
-  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-  th, td { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; font-size: 0.95rem; vertical-align: middle; }
-  th.col-num, td.col-num, th.col-mark, td.col-mark {
-    width: 4.5em; min-width: 4.5em; text-align: center; white-space: nowrap;
-  }
-  td a { color: #135; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -29,7 +14,6 @@
 
 <script src="questions.js"></script>
 <script>
-const LIMIT = 10;       // index.html と同じ値にする
 const BASIC_COUNT = 10; // index.html と同じ値にする
 const STATE_KEY = 'killaQuizState';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // 紛らわしい文字を除く
@@ -85,7 +69,7 @@ function ensureOrders(state) {
   }
 }
 
-// 未スタートのときは、この場でスタートする（番号・出題順・選択肢の並びを作る）
+// 未スタートのときは、この場でスタート扱いにする（番号・出題順・選択肢の並びを作る）
 function startHere() {
   const state = {
     id: makeCode(),
@@ -112,8 +96,8 @@ function renderList(state) {
     </table>
     <p class="muted">番号：<code>${state.id}</code></p>
     <div class="row">
-      <a class="btn" href="index.html">クイズに戻る</a>
       <a class="btn" href="ranking.html">ランキング</a>
+      <a class="btn" href="index.html">クイズに戻る</a>
     </div>`;
 
   const answers = state.answers || [];
@@ -145,28 +129,13 @@ function renderList(state) {
   });
 }
 
-function renderNotStarted() {
-  $('listCard').innerHTML = `
-    <p class="muted">まだ始めていません。スタートを押すと、出題順の一覧が表示されます。</p>
-    <div class="row">
-      <button onclick="startFromList()">スタート</button>
-      <a class="btn" href="index.html">クイズに戻る</a>
-      <a class="btn" href="ranking.html">ランキング</a>
-    </div>`;
-}
-
-// 一覧の「スタート」ボタンから始めた場合は、そのまま一覧を表示する
-function startFromList() {
-  renderList(startHere());
-}
-
+// 未スタートで開いた場合は、そのままスタート扱いにして一覧を出す
 function init() {
-  const state = loadState();
-  if (state && state.started && Array.isArray(state.qOrder) && state.qOrder.length === TOTAL) {
-    renderList(state);
-  } else {
-    renderNotStarted();
+  let state = loadState();
+  if (!state || !state.started || !Array.isArray(state.qOrder) || state.qOrder.length !== TOTAL) {
+    state = startHere();
   }
+  renderList(state);
 }
 
 init();
