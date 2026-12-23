@@ -82,9 +82,9 @@ tr.me { background: var(--theme-light); font-weight: bold; }
 
 /* 結果画面：難易度・分野の内訳 */
 h3 { font-size: 1rem; color: var(--theme-dark); margin: 16px 0 4px; }
-.bar-row { display: grid; grid-template-columns: 9em 1fr 7em; align-items: center; gap: 8px; margin: 6px 0; font-size: 0.9rem; }
+.bar-row { display: grid; grid-template-columns: 9em 1fr 9.5em; align-items: center; gap: 8px; margin: 6px 0; font-size: 0.9rem; }
 .bar { height: 10px; background: #e6f0f6; border-radius: 5px; overflow: hidden; }
 .bar-fill { height: 100%; background: var(--theme); }
-.bar-num { text-align: right; color: #3a4a57; }
+.bar-num { text-align: right; color: #3a4a57; white-space: nowrap; }
 
 .meta h2 { margin: 0; }
