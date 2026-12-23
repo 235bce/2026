@@ -14,6 +14,12 @@
   .row { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   table { width: 100%; border-collapse: collapse; margin-top: 8px; }
   th, td { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; font-size: 0.95rem; }
+  code { letter-spacing: 0.05em; }
+
+  /* 自分の行：順位の後ろに「あなた」を付ける */
+  tr.me { background: #fff4c2; font-weight: bold; }
+  .you { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 0.75rem; background: #e0a800; color: #fff; border-radius: 3px; font-weight: normal; }
+  .me-note { margin-top: 8px; font-size: 0.9rem; color: #5a4600; }
 </style>
 </head>
 <body>
@@ -38,14 +44,38 @@
 <script>
 const LIMIT = 10;  // index.html と同じ値にする
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwSkQiE2v7xl7yo2WFPZCpTO3EWNOH6pzUiHmT7rQCiVwsOuidDOj_TK1DO6pKCu6C7NA/exec';
+const STATE_KEY = 'killaQuizState';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// この端末に保存されている自分の番号（未スタートなら空）
+function myCode() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STATE_KEY));
+    return s && s.started ? String(s.id || '') : '';
+  } catch (e) {
+    return '';
+  }
+}
+
+const me = myCode();
+
+// 順位はGAS側で同順位を付けて返す。自分の番号と一致する行には「あなた」を付ける
 function rankingTable(list) {
   if (list.length === 0) return '<p class="muted">まだ記録がありません。</p>';
-  const rows = list.map((r, i) =>
-    `<tr><td>${i + 1}</td><td><code>${esc(r.code)}</code></td><td>${r.correct}</td><td>${r.total}</td><td>${esc(r.date)}</td></tr>`
-  ).join('');
+  const rows = list.map(r => {
+    const isMe = me && r.code === me;
+    const you = isMe ? '<span class="you">あなた</span>' : '';
+    return `<tr class="${isMe ? 'me' : ''}"><td>${r.rank}${you}</td><td><code>${esc(r.code)}</code></td><td>${r.correct}</td><td>${r.total}</td><td>${esc(r.date)}</td></tr>`;
+  }).join('');
   return `<table><tr><th>順位</th><th>番号</th><th>正解</th><th>回答数</th><th>日付</th></tr>${rows}</table>`;
+}
+
+// 自分の記録が上位に無い場合は、その旨を一言添える
+function meNote(list) {
+  if (!me) return '';
+  return list.some(r => r.code === me)
+    ? ''
+    : '<p class="me-note">あなたの記録は、上位10件には入っていません。</p>';
 }
 
 async function loadRanking(kind, elId) {
@@ -53,7 +83,7 @@ async function loadRanking(kind, elId) {
     const r = await fetch(`${GAS_URL}?action=list&kind=${kind}`);
     const d = await r.json();
     if (!d.ok) throw new Error('ranking');
-    document.getElementById(elId).innerHTML = rankingTable(d.list);
+    document.getElementById(elId).innerHTML = rankingTable(d.list) + meNote(d.list);
   } catch (e) {
     document.getElementById(elId).innerHTML = '<p class="muted">ランキングの取得に失敗しました。</p>';
   }

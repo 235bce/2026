@@ -11,53 +11,111 @@
   .muted { color: #666; font-size: 0.9rem; }
   button, a.btn { font-size: 1rem; padding: 8px 14px; cursor: pointer; border: 1px solid #666; border-radius: 4px; background: #fff; color: #222; text-decoration: none; display: inline-block; box-sizing: border-box; }
   .row { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  code { font-size: 0.95rem; letter-spacing: 0.1em; }
 
   table { width: 100%; border-collapse: collapse; margin-top: 8px; }
   th, td { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; font-size: 0.95rem; vertical-align: middle; }
   th.col-num, td.col-num, th.col-mark, td.col-mark {
     width: 4.5em; min-width: 4.5em; text-align: center; white-space: nowrap;
   }
-  td button { border: none; padding: 0; text-align: left; text-decoration: underline; color: #135; font-size: 0.95rem; background: none; }
+  td a { color: #135; }
 </style>
 </head>
 <body>
 
 <h1>問題一覧</h1>
 
-<div class="card" id="listCard">
-  <table>
-    <thead>
-      <tr><th class="col-num">出題順</th><th>問題</th><th class="col-mark">状態</th></tr>
-    </thead>
-    <tbody id="listBody"></tbody>
-  </table>
-  <p class="muted" id="notice"></p>
-  <div class="row">
-    <a class="btn" href="index.html">クイズに戻る</a>
-    <a class="btn" href="ranking.html">ランキング</a>
-  </div>
-</div>
+<div class="card" id="listCard"></div>
 
 <script src="questions.js"></script>
 <script>
+const LIMIT = 10;       // index.html と同じ値にする
+const BASIC_COUNT = 10; // index.html と同じ値にする
 const STATE_KEY = 'killaQuizState';
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // 紛らわしい文字を除く
+const TOTAL = QUESTIONS.length;
+
 const $ = id => document.getElementById(id);
 
 function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(STATE_KEY));
-    return s || {};
+    return s ? Object.assign({ id: '', started: false, qOrder: [], orders: [], answers: [] }, s) : null;
   } catch (e) {
-    return {};
+    return null;
   }
 }
 
-const state = loadState();
+function saveState(state) {
+  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+}
 
-// プレイ前は出題順が無いので、一覧は作らない
-if (!state.started || !Array.isArray(state.qOrder)) {
-  $('listCard').innerHTML = '<p class="muted">スタートを押すと、一覧が表示されます。</p><div class="row"><a class="btn" href="index.html">クイズに戻る</a></div>';
-} else {
+// 6文字の番号を作る
+function makeCode() {
+  const b = crypto.getRandomValues(new Uint8Array(6));
+  return [...b].map(x => CODE_CHARS[x % CODE_CHARS.length]).join('');
+}
+
+// Fisher-Yates で 0〜n-1 の並びをランダムに作る
+function shuffledOrder(n) {
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 先頭の基本問題は固定、残りはランダムに並べる
+function makeQOrder() {
+  const basic = [...Array(Math.min(BASIC_COUNT, TOTAL)).keys()];
+  const rest = shuffledOrder(TOTAL - basic.length).map(i => i + basic.length);
+  return basic.concat(rest);
+}
+
+// 並び替えない問題（fixed: true）は元の順番のまま。それ以外は未設定のときだけランダムに並べる
+function ensureOrders(state) {
+  for (let i = 0; i < TOTAL; i++) {
+    const n = QUESTIONS[i].choices.length;
+    if (QUESTIONS[i].fixed) {
+      state.orders[i] = [...Array(n).keys()];
+    } else if (!state.orders[i]) {
+      state.orders[i] = shuffledOrder(n);
+    }
+  }
+}
+
+// 未スタートのときは、この場でスタートする（番号・出題順・選択肢の並びを作る）
+function startHere() {
+  const state = {
+    id: makeCode(),
+    started: true,
+    stopped: false,
+    idx: 0,
+    qOrder: makeQOrder(),
+    orders: [],
+    answers: []
+  };
+  ensureOrders(state);
+  saveState(state);
+  return state;
+}
+
+function renderList(state) {
+  const card = $('listCard');
+  card.innerHTML = `
+    <table>
+      <thead>
+        <tr><th class="col-num">出題順</th><th>問題</th><th class="col-mark">状態</th></tr>
+      </thead>
+      <tbody id="listBody"></tbody>
+    </table>
+    <p class="muted">番号：<code>${state.id}</code></p>
+    <div class="row">
+      <a class="btn" href="index.html">クイズに戻る</a>
+      <a class="btn" href="ranking.html">ランキング</a>
+    </div>`;
+
   const answers = state.answers || [];
   const tbody = $('listBody');
 
@@ -86,6 +144,32 @@ if (!state.started || !Array.isArray(state.qOrder)) {
     tbody.appendChild(tr);
   });
 }
+
+function renderNotStarted() {
+  $('listCard').innerHTML = `
+    <p class="muted">まだ始めていません。スタートを押すと、出題順の一覧が表示されます。</p>
+    <div class="row">
+      <button onclick="startFromList()">スタート</button>
+      <a class="btn" href="index.html">クイズに戻る</a>
+      <a class="btn" href="ranking.html">ランキング</a>
+    </div>`;
+}
+
+// 一覧の「スタート」ボタンから始めた場合は、そのまま一覧を表示する
+function startFromList() {
+  renderList(startHere());
+}
+
+function init() {
+  const state = loadState();
+  if (state && state.started && Array.isArray(state.qOrder) && state.qOrder.length === TOTAL) {
+    renderList(state);
+  } else {
+    renderNotStarted();
+  }
+}
+
+init();
 </script>
 </body>
 </html>
