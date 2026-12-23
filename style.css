@@ -65,7 +65,7 @@ code { font-size: 0.95rem; letter-spacing: 0.1em; color: var(--theme-dark); }
 table { width: 100%; border-collapse: collapse; margin-top: 8px; }
 th, td { border-bottom: 1px solid var(--theme-line); padding: 6px; text-align: left; font-size: 0.95rem; vertical-align: middle; }
 th { background: var(--theme-light); color: var(--theme-dark); }
-th.col-num, td.col-num, th.col-mark, td.col-mark { width: 4.5em; min-width: 4.5em; text-align: center; white-space: nowrap; }
+th.col-num, td.col-num, th.col-mark, td.col-mark { width: 2.2em; min-width: 2.2em; padding: 6px 2px; text-align: center; white-space: nowrap; }
 td a { color: var(--theme-dark); }
 
 /* ランキング：自分の行 */

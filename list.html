@@ -14,7 +14,10 @@
 
 <script src="questions.js"></script>
 <script>
-const BASIC_COUNT = 10; // index.html と同じ値にする
+const LIMIT = 10;        // index.html と同じ値にする
+const BASIC_COUNT = 10;  // index.html と同じ値にする
+const LEVEL_MAX = 5;     // index.html と同じ値にする
+const DEFAULT_LEVEL = 3; // index.html と同じ値にする
 const STATE_KEY = 'killaQuizState';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // 紛らわしい文字を除く
 const TOTAL = QUESTIONS.length;
@@ -34,27 +37,49 @@ function saveState(state) {
   localStorage.setItem(STATE_KEY, JSON.stringify(state));
 }
 
+function levelOf(qi) {
+  const d = Number(QUESTIONS[qi].difficulty);
+  return Number.isInteger(d) ? Math.min(Math.max(d, 1), LEVEL_MAX) : DEFAULT_LEVEL;
+}
+
+function stars(n) {
+  return '★'.repeat(n) + '☆'.repeat(LEVEL_MAX - n);
+}
+
 // 6文字の番号を作る
 function makeCode() {
   const b = crypto.getRandomValues(new Uint8Array(6));
   return [...b].map(x => CODE_CHARS[x % CODE_CHARS.length]).join('');
 }
 
-// Fisher-Yates で 0〜n-1 の並びをランダムに作る
-function shuffledOrder(n) {
-  const a = [...Array(n).keys()];
-  for (let i = n - 1; i > 0; i--) {
+// Fisher-Yates で配列をランダムに並べ替えた新しい配列を返す
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
 }
 
-// 先頭の基本問題は固定、残りはランダムに並べる
+// 0〜n-1 の並びをランダムに作る
+function shuffledOrder(n) {
+  return shuffleArray([...Array(n).keys()]);
+}
+
+// 先頭の基本問題は固定。残りは難易度の低い順にまとめ、同じ難易度の中だけランダムに並べる
 function makeQOrder() {
   const basic = [...Array(Math.min(BASIC_COUNT, TOTAL)).keys()];
-  const rest = shuffledOrder(TOTAL - basic.length).map(i => i + basic.length);
-  return basic.concat(rest);
+  const groups = {};
+  for (let qi = basic.length; qi < TOTAL; qi++) {
+    const d = levelOf(qi);
+    (groups[d] = groups[d] || []).push(qi);
+  }
+  const ordered = Object.keys(groups)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .flatMap(d => shuffleArray(groups[d]));
+  return basic.concat(ordered);
 }
 
 // 並び替えない問題（fixed: true）は元の順番のまま。それ以外は未設定のときだけランダムに並べる
@@ -69,7 +94,7 @@ function ensureOrders(state) {
   }
 }
 
-// 未スタートのときは、この場でスタート扱いにする（番号・出題順・選択肢の並びを作る）
+// 未スタートで開いた場合は、そのままスタート扱いにする（番号・出題順・選択肢の並びを作る）
 function startHere() {
   const state = {
     id: makeCode(),
@@ -89,9 +114,6 @@ function renderList(state) {
   const card = $('listCard');
   card.innerHTML = `
     <table>
-      <thead>
-        <tr><th class="col-num">出題順</th><th>問題</th><th class="col-mark">状態</th></tr>
-      </thead>
       <tbody id="listBody"></tbody>
     </table>
     <p class="muted">番号：<code>${state.id}</code></p>
@@ -103,7 +125,7 @@ function renderList(state) {
   const answers = state.answers || [];
   const tbody = $('listBody');
 
-  // qOrder の順（今のプレイの出題順）に並べる。表示は「第n問」だけ
+  // qOrder の順（今のプレイの出題順）に並べる。表示は番号と問題文と○×
   state.qOrder.forEach((qi, pos) => {
     const a = answers[qi];
     const mark = a ? (a.ok ? '○' : '×') : '-';
