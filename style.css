@@ -72,3 +72,18 @@ td a { color: var(--theme-dark); }
 tr.me { background: var(--theme-light); font-weight: bold; }
 .you { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 0.75rem; background: var(--theme); color: #fff; border-radius: 4px; font-weight: normal; }
 .me-note { margin-top: 8px; font-size: 0.9rem; color: var(--theme-dark); }
+
+/* 難易度：背景を段階的に濃くする */
+.card.lv1 { background: #F4FBFE; }
+.card.lv2 { background: #E3F3FC; }
+.card.lv3 { background: #CDEBFA; }
+.card.lv4 { background: #A9DDF7; }
+.card.lv5 { background: #7FCBF2; }
+.level { margin-left: 10px; font-size: 0.9rem; color: var(--theme-dark); letter-spacing: 0.05em; }
+
+/* 結果画面：難易度・分野の内訳 */
+h3 { font-size: 1rem; color: var(--theme-dark); margin: 16px 0 4px; }
+.bar-row { display: grid; grid-template-columns: 9em 1fr 7em; align-items: center; gap: 8px; margin: 6px 0; font-size: 0.9rem; }
+.bar { height: 10px; background: #e6f0f6; border-radius: 5px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--theme); }
+.bar-num { text-align: right; color: #3a4a57; }

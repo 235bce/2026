@@ -4,6 +4,7 @@ const QUESTIONS = [
     q: "名字は何？",
     choices: ["鈴木", "山本", "谷口", "細江"],
     answer: 2,
+    difficulty: 1,
     exp: "父方の名字。"
   },
   {
