@@ -11,13 +11,13 @@
 <h1>ランキング</h1>
 
 <div class="card">
-  <h2 id="titleLimit">最初の問題までのランキング</h2>
-  <div id="rank-limit"><p class="muted">ランキングを読み込み中です。</p></div>
+  <h2 id="titleLimit"></h2>
+  <div class="table-wrap" id="rank-limit"><p class="muted">ランキングを読み込み中です。</p></div>
 </div>
 
 <div class="card">
   <h2>全問のランキング</h2>
-  <div id="rank-all"><p class="muted">ランキングを読み込み中です。</p></div>
+  <div class="table-wrap" id="rank-all"><p class="muted">ランキングを読み込み中です。</p></div>
 </div>
 
 <div class="row">
@@ -43,15 +43,15 @@ function myCode() {
 
 const me = myCode();
 
-// 順位はGAS側で同順位を付けて返す。自分の番号と一致する行には「あなた」を付ける
+// 順位はGAS側で同順位を付けて返す。自分の番号と一致する行には「あなた」を順位の後ろに付ける
 function rankingTable(list) {
   if (list.length === 0) return '<p class="muted">まだ記録がありません。</p>';
   const rows = list.map(r => {
     const isMe = me && r.code === me;
     const you = isMe ? '<span class="you">あなた</span>' : '';
-    return `<tr class="${isMe ? 'me' : ''}"><td>${r.rank}${you}</td><td><code>${esc(r.code)}</code></td><td>${r.correct}</td><td>${r.total}</td><td>${esc(r.date)}</td></tr>`;
+    return `<tr class="${isMe ? 'me' : ''}"><td>${r.rank}${you}</td><td>${r.correct}</td><td>${r.total}</td><td>${esc(r.date)}</td></tr>`;
   }).join('');
-  return `<table><tr><th>順位</th><th>番号</th><th>正解</th><th>回答数</th><th>日付</th></tr>${rows}</table>`;
+  return `<table class="rank"><tr><th>順位</th><th>正解</th><th>回答数</th><th>日付</th></tr>${rows}</table>`;
 }
 
 // 自分の記録が上位に無い場合は、その旨を一言添える
