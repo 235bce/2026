@@ -8,7 +8,7 @@
 }
 
 body { font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif; font-weight: 500; max-width: 640px; margin: 0 auto; padding: 16px; line-height: 1.6; color: #1B2A36; background: #fff; text-align: left; }
-h1 { font-size: 1.4rem; color: var(--theme-dark); border-bottom: 3px solid var(--theme); padding-bottom: 6px; }
+h1 { font-size: 1.4rem; color: var(--theme-dark); border-bottom: 3px solid var(--theme); padding-bottom: 6px; margin-top: 0; }
 h2 { font-size: 1.15rem; color: var(--theme-dark); }
 .card { border: 1px solid var(--theme-line); 
   /* border-top: 4px solid var(--theme);  */
@@ -41,7 +41,6 @@ code { font-size: 0.95rem; letter-spacing: 0.1em; color: var(--theme-dark); }
 /* 操作ボタン行：回答前後で位置が動かない */
 .nav { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--theme-line); }
 .nav button, .nav a.btn { min-width: 96px; padding: 10px 8px; text-align: center; }
-#stop { visibility: hidden; }
 
 /* 結果・解説は操作ボタンの下に出す */
 #feedback { margin-top: 12px; min-height: 1.5em; font-weight: bold; color: var(--theme-dark); }
@@ -78,8 +77,7 @@ tr.me { background: var(--theme-light); font-weight: bold; }
 .card.lv2 { background: #E3F3FC; }
 .card.lv3 { background: #CDEBFA; }
 .card.lv4 { background: #A9DDF7; }
-.card.lv5 { background: #7FCBF2; }
-.level { margin-left: 10px; font-size: 0.9rem; color: var(--theme-dark); letter-spacing: 0.05em; }
+.level { font-size: 0.9rem; color: var(--theme-dark); letter-spacing: 0.05em; }
 
 /* 結果画面：難易度・分野の内訳 */
 h3 { font-size: 1rem; color: var(--theme-dark); margin: 16px 0 4px; }
@@ -87,3 +85,5 @@ h3 { font-size: 1rem; color: var(--theme-dark); margin: 16px 0 4px; }
 .bar { height: 10px; background: #e6f0f6; border-radius: 5px; overflow: hidden; }
 .bar-fill { height: 100%; background: var(--theme); }
 .bar-num { text-align: right; color: #3a4a57; }
+
+.meta .code-label code { font-size: 0.75rem; letter-spacing: 0.05em; }
