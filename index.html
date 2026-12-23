@@ -13,14 +13,12 @@
   .hidden { display: none !important; }
   button, a.btn { font-size: 1rem; padding: 8px 14px; cursor: pointer; border: 1px solid #666; border-radius: 4px; background: #fff; color: #222; text-decoration: none; display: inline-block; box-sizing: border-box; }
   button:disabled, a.btn.disabled { color: #aaa; border-color: #ccc; cursor: default; pointer-events: none; }
-  input { font-size: 1rem; padding: 6px; width: 80%; max-width: 360px; text-align: left; }
-  code { font-size: 0.85rem; word-break: break-all; }
-  hr { border: none; border-top: 1px solid #eee; margin: 16px 0; }
+  code { font-size: 0.95rem; letter-spacing: 0.1em; }
 
   /* ボタン行だけ中央揃え */
   .row { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
-  /* 選択肢：4つとも同じ高さ、文字は左揃え */
+  /* 選択肢：同じ高さ、文字は左揃え */
   .choices { margin-top: 8px; }
   .choices button { display: block; width: 100%; margin: 6px 0; padding: 12px; text-align: left; }
   .choices button:hover:not(:disabled) { background: #f0f0f0; }
@@ -35,34 +33,23 @@
   /* 結果・解説は操作ボタンの下に出す */
   #feedback { margin-top: 12px; min-height: 1.5em; font-weight: bold; }
   #explanation { background: #f6f6f6; border-radius: 4px; padding: 10px; margin-top: 8px; }
-  .id-corner { position: absolute; top: 8px; right: 8px; }
-  .id-corner button { font-size: 0.85rem; padding: 4px 8px; color: #666; border-color: #bbb; }
-  .id-box { margin-top: 8px; padding: 10px; border: 1px dashed #bbb; border-radius: 4px; font-size: 0.9rem; }
-  body { position: relative; }
 </style>
 </head>
 <body>
-<!-- <div class="id-corner"><button onclick="toggleId()">IDを表示</button></div> -->
 
 <h1>KILLAに関するクイズ</h1>
 
 <div id="startView" class="card hidden">
-  <p>私に関するクイズが出題されます。デフォルトは10問です。</p>
-  <p>名前を入力して、スタートを押してください。</p>
-  <input id="nameInput" placeholder="名前（ランキング用）" maxlength="12">
+  <p>スタートを押すと番号が発行されます。番号はランキングと結果の確認に使います。</p>
   <div class="row">
     <a class="btn" href="ranking.html">ランキングを見る</a>
     <a class="btn disabled" href="list.html" aria-disabled="true">問題一覧を見る</a>
     <button onclick="start()">スタート</button>
   </div>
-  <!-- <hr> -->
-  <!-- <p>途中から続ける場合は、再開用IDを入力してください。</p>
-  <input id="resumeId" placeholder="再開用ID">
-  <div class="row"><button onclick="resumeById()">続きから</button></div>
-  <p id="resumeMsg" class="muted"></p> -->
 </div>
 
 <div id="quizView" class="card hidden">
+  <div class="muted" style="text-align:right; font-size:0.8rem;">番号：<code id="code"></code></div>
   <div class="muted" id="progress"></div>
   <p id="question"></p>
   <div id="choices" class="choices"></div>
@@ -82,18 +69,21 @@
 
 <script src="questions.js"></script>
 <script>
-const LIMIT = 10;  // この回答数に到達すると「ここでやめる」を表示。公開前に30へ戻す。ranking側・GAS側も同じ値にする
+const LIMIT = 10;        // 「ここでやめる」を出す回答数であり、ランキングの「最初の○問」にもなる。GAS・ranking.htmlも同じ値にする
+const BASIC_COUNT = 10; // 先頭からこの問題数は基本問題として固定順で出す。残りはプレイごとにランダムに並べる
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwSkQiE2v7xl7yo2WFPZCpTO3EWNOH6pzUiHmT7rQCiVwsOuidDOj_TK1DO6pKCu6C7NA/exec';
 const STATE_KEY = 'killaQuizState';
 const TOTAL = QUESTIONS.length;
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // 紛らわしい文字を除く
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// answers[i] は回答済みなら { chosen, ok }（chosenは元の選択肢の番号）、未回答・スキップなら undefined
-// orders[i] は問題iの選択肢の並び。orders[i][表示位置] = 元の番号
+// qOrder[表示位置] = 問題番号（QUESTIONSの添字）
+// answers[問題番号] は回答済みなら { chosen, ok }（chosenは元の選択肢の番号）、未回答・スキップなら undefined
+// orders[問題番号][表示位置] = 元の選択肢の番号
 function defaultState() {
-  return { id: '', started: false, stopped: false, name: '匿名希望', idx: 0, answers: [], orders: [] };
+  return { id: '', started: false, stopped: false, idx: 0, qOrder: [], orders: [], answers: [] };
 }
 
 function loadState() {
@@ -109,14 +99,10 @@ function saveState() {
   localStorage.setItem(STATE_KEY, JSON.stringify(state));
 }
 
-// UUID v4 を発行する
-function newId() {
-  if (crypto.randomUUID) return crypto.randomUUID();
-  const b = crypto.getRandomValues(new Uint8Array(16));
-  b[6] = (b[6] & 0x0f) | 0x40;
-  b[8] = (b[8] & 0x3f) | 0x80;
-  const h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+// 6文字の番号を作る
+function makeCode() {
+  const b = crypto.getRandomValues(new Uint8Array(6));
+  return [...b].map(x => CODE_CHARS[x % CODE_CHARS.length]).join('');
 }
 
 // Fisher-Yates で 0〜n-1 の並びをランダムに作る
@@ -127,6 +113,19 @@ function shuffledOrder(n) {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+// 先頭の基本問題は固定、残りはランダムに並べる
+function makeQOrder() {
+  const basic = [...Array(Math.min(BASIC_COUNT, TOTAL)).keys()];
+  const rest = shuffledOrder(TOTAL - basic.length).map(i => i + basic.length);
+  return basic.concat(rest);
+}
+
+function ensureQOrder() {
+  if (!Array.isArray(state.qOrder) || state.qOrder.length !== TOTAL) {
+    state.qOrder = makeQOrder();
+  }
 }
 
 // 並び替えない問題（fixed: true）は元の順番のまま。それ以外は未設定のときだけランダムに並べる
@@ -142,20 +141,27 @@ function ensureOrders() {
 }
 
 let state = loadState();
+ensureQOrder();
 ensureOrders();
 
 function show(id) {
   ['startView', 'quizView', 'resultView'].forEach(v => $(v).classList.toggle('hidden', v !== id));
 }
 
-// 最初のLIMIT問と全問の成績を数える
+// 現在表示している問題の番号（QUESTIONSの添字）
+function curQ() {
+  return state.qOrder[state.idx];
+}
+
+// 表示位置で先頭のLIMIT問と全問の成績を数える
 function tally() {
   let total = 0, correct = 0, limitTotal = 0, limitCorrect = 0;
-  state.answers.forEach((a, i) => {
+  state.qOrder.forEach((qi, pos) => {
+    const a = state.answers[qi];
     if (!a) return;
     total++;
     if (a.ok) correct++;
-    if (i < LIMIT) {
+    if (pos < LIMIT) {
       limitTotal++;
       if (a.ok) limitCorrect++;
     }
@@ -163,10 +169,10 @@ function tally() {
   return { total, correct, limitTotal, limitCorrect };
 }
 
-// 未回答の最初の問題番号。なければ -1
+// 未回答の最初の表示位置。なければ -1
 function firstUnanswered() {
-  for (let i = 0; i < TOTAL; i++) {
-    if (!state.answers[i]) return i;
+  for (let p = 0; p < TOTAL; p++) {
+    if (!state.answers[state.qOrder[p]]) return p;
   }
   return -1;
 }
@@ -181,13 +187,13 @@ async function syncRemote() {
       body: JSON.stringify({
         action: 'save',
         id: state.id,
-        name: state.name,
         total: t.total,
         correct: t.correct,
         limitTotal: t.limitTotal,
         limitCorrect: t.limitCorrect,
         answers: state.answers,
-        orders: state.orders
+        orders: state.orders,
+        qOrder: state.qOrder
       })
     });
   } catch (e) {
@@ -196,7 +202,7 @@ async function syncRemote() {
 }
 
 function updateNav() {
-  const done = !!state.answers[state.idx];
+  const done = !!state.answers[curQ()];
   $('skip').disabled = done;
   $('next').disabled = !done;
   $('next').textContent = state.idx === TOTAL - 1 ? '結果を見る' : '次へ';
@@ -204,22 +210,24 @@ function updateNav() {
 }
 
 function start() {
-  const name = $('nameInput').value.trim() || '匿名希望';
-  state = Object.assign(defaultState(), { id: newId(), started: true, name });
+  state = Object.assign(defaultState(), { id: makeCode(), started: true });
+  ensureQOrder();
   ensureOrders();
   saveState();
-  syncRemote();  // プレイ開始時点でIDを登録する
+  syncRemote();  // プレイ開始時点で番号を登録する
   show('quizView');
   render();
 }
 
 function render() {
   if (state.idx >= TOTAL) { showResult(); return; }
-  const item = QUESTIONS[state.idx];
-  const a = state.answers[state.idx];
-  const order = state.orders[state.idx];
+  const qi = curQ();
+  const item = QUESTIONS[qi];
+  const a = state.answers[qi];
+  const order = state.orders[qi];
 
   $('progress').textContent = `第${state.idx + 1}問 / 全${TOTAL}問`;
+  $('code').textContent = state.id;
   $('question').textContent = item.q;
 
   const box = $('choices');
@@ -236,16 +244,17 @@ function render() {
     box.appendChild(b);
   });
 
-  $('feedback').textContent = a ? (a.ok ? '正解' : '不正解') : '';
-  $('explanation').textContent = a ? `解説 : ${item.exp}` : '';
+  $('feedback').textContent = a ? (a.ok ? '正解です。' : '不正解です。') : '';
+  $('explanation').textContent = a ? `解説: ${item.exp}` : '';
   $('explanation').classList.toggle('hidden', !a);
   updateNav();
 }
 
 // chosen には元の選択肢の番号を入れる
 function choose(orig) {
-  if (state.answers[state.idx]) return;  // 回答済みは変更不可
-  state.answers[state.idx] = { chosen: orig, ok: orig === QUESTIONS[state.idx].answer };
+  const qi = curQ();
+  if (state.answers[qi]) return;  // 回答済みは変更不可
+  state.answers[qi] = { chosen: orig, ok: orig === QUESTIONS[qi].answer };
   saveState();
   syncRemote();
   render();
@@ -253,7 +262,7 @@ function choose(orig) {
 
 // スキップは記録せず、未回答のまま次の問題へ進む
 function skip() {
-  if (state.answers[state.idx]) return;
+  if (state.answers[curQ()]) return;
   next();
 }
 
@@ -267,10 +276,10 @@ function next() {
 function stopPlay() {
   const ok = confirm(
     `ここでやめると、ここまでの成績を結果画面で確認できます。\n` +
-    `成績は以下のランキングに登録されます。\n\n` +
+    `番号と成績はランキングに登録されます。\n\n` +
     `・最初の${LIMIT}問までのランキング\n` +
     `・全問のランキング\n\n` +
-    `やめたあとも、結果画面や問題一覧から続きを解くことができます。\n\n` +
+    `やめたあとも、結果画面や問題一覧から続きを解けます。\n\n` +
     `OKでやめます。キャンセルで続けます。`
   );
   if (!ok) return;
@@ -286,7 +295,7 @@ function showResult() {
   show('resultView');
   $('resultView').innerHTML = `
     <h2>結果</h2>
-    <p>${esc(state.name)}さん</p>
+    <p>番号：<code>${esc(state.id)}</code></p>
     <p>最初の${LIMIT}問までの成績：回答${t.limitTotal}問、正解${t.limitCorrect}問です。</p>
     <p>全問の成績：回答${t.total}問、正解${t.correct}問です。</p>
     <p class="muted">${u === -1 ? '全問に回答しています。' : `未回答の問題が${TOTAL - t.total}問あります。`}</p>
@@ -298,65 +307,13 @@ function showResult() {
     </div>`;
 }
 
-// 結果画面やはじめの画面から、未回答の問題へ戻る
+// 未回答の問題から解き直す
 function resume() {
   state.stopped = false;
-  state.idx = firstUnanswered();
+  state.idx = Math.max(firstUnanswered(), 0);
   saveState();
   show('quizView');
   render();
-}
-
-async function resumeById() {
-  const id = $('resumeId').value.trim();
-  const msg = $('resumeMsg');
-  if (!id) { msg.textContent = 'IDを入力してください。'; return; }
-  msg.textContent = '読み込み中です。';
-  try {
-    const r = await fetch(`${GAS_URL}?action=load&id=${encodeURIComponent(id)}`);
-    const d = await r.json();
-    if (!d.ok) {
-      msg.textContent = 'IDが見つかりませんでした。';
-      return;
-    }
-    state = Object.assign(defaultState(), {
-      id,
-      started: true,
-      name: d.name,
-      answers: d.answers,
-      orders: d.orders
-    });
-    ensureOrders();
-    const u = firstUnanswered();
-    state.idx = u === -1 ? TOTAL : u;
-    saveState();
-    show('quizView');
-    render();
-  } catch (e) {
-    msg.textContent = '読み込みに失敗しました。';
-  }
-}
-
-function copyId(msgId) {
-  navigator.clipboard.writeText(state.id)
-    .then(() => { $(msgId).textContent = 'コピーしました。'; })
-    .catch(() => { $(msgId).textContent = 'コピーできませんでした。'; });
-}
-
-// 再開用IDは右上のボタンで表示・非表示を切り替える
-function toggleId() {
-  let box = document.getElementById('idBox');
-  if (box) {
-    box.remove();
-    return;
-  }
-  if (!state.id) return;
-  box = document.createElement('div');
-  box.id = 'idBox';
-  box.className = 'id-box';
-  box.innerHTML = `再開用ID：<code>${esc(state.id)}</code><br>` +
-    `<button onclick="copyId('idBoxMsg')">コピー</button> <span id="idBoxMsg"></span>`;
-  document.querySelector('.id-corner').after(box);
 }
 
 function resetQuiz() {
@@ -366,12 +323,16 @@ function resetQuiz() {
 }
 
 function init() {
-  // 問題一覧からの移動（index.html?q=番号）。スタート後のみ有効で、やめた状態でも解き直せる
-  const q = parseInt(new URLSearchParams(location.search).get('q'), 10);
-  if (state.started && Number.isInteger(q) && q >= 0 && q < TOTAL) {
-    state.idx = q;
-    state.stopped = false;
-    saveState();
+  // 問題一覧からの移動（index.html?q=問題番号）。スタート後のみ有効で、やめた状態でも解き直せる
+  const params = new URLSearchParams(location.search);
+  if (params.has('q')) {
+    const q = parseInt(params.get('q'), 10);
+    const pos = state.qOrder.indexOf(q);
+    if (state.started && pos >= 0) {
+      state.idx = pos;
+      state.stopped = false;
+      saveState();
+    }
     history.replaceState(null, '', 'index.html');
   }
 

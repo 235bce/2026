@@ -43,9 +43,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 function rankingTable(list) {
   if (list.length === 0) return '<p class="muted">まだ記録がありません。</p>';
   const rows = list.map((r, i) =>
-    `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.correct}</td><td>${r.total}</td><td>${esc(r.date)}</td></tr>`
+    `<tr><td>${i + 1}</td><td><code>${esc(r.code)}</code></td><td>${r.correct}</td><td>${r.total}</td><td>${esc(r.date)}</td></tr>`
   ).join('');
-  return `<table><tr><th>順位</th><th>名前</th><th>正解</th><th>回答数</th><th>日付</th></tr>${rows}</table>`;
+  return `<table><tr><th>順位</th><th>番号</th><th>正解</th><th>回答数</th><th>日付</th></tr>${rows}</table>`;
 }
 
 async function loadRanking(kind, elId) {
