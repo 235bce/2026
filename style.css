@@ -43,7 +43,9 @@ code { font-size: 0.95rem; letter-spacing: 0.1em; color: var(--theme-dark); }
 .nav button, .nav a.btn { min-width: 96px; padding: 10px 8px; text-align: center; }
 
 /* 結果・解説は操作ボタンの下に出す */
-#feedback { margin-top: 12px; min-height: 1.5em; font-weight: bold; color: var(--theme-dark); }
+#feedback { margin-top: 12px; min-height: 1.6em; font-size: 1.4rem; font-weight: bold; text-align: center; }
+#feedback.ok { color: #2a7a2a; }
+#feedback.ng { color: #c0392b; }
 #explanation { background: var(--theme-light); border-radius: 6px; padding: 10px; margin-top: 8px; }
 
 /* 結果画面 */
@@ -86,4 +88,4 @@ h3 { font-size: 1rem; color: var(--theme-dark); margin: 16px 0 4px; }
 .bar-fill { height: 100%; background: var(--theme); }
 .bar-num { text-align: right; color: #3a4a57; }
 
-.meta .code-label code { font-size: 0.75rem; letter-spacing: 0.05em; }
+.meta h2 { margin: 0; }

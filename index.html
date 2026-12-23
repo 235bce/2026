@@ -32,7 +32,7 @@
     <a class="btn" href="list.html">問題一覧</a>
     <button id="skip" onclick="skip()">スキップ</button>
     <button id="next" disabled onclick="next()">次へ</button>
-    <button id="stop" style="display:none" onclick="stopPlay()">ここでやめる</button>
+    <button id="stop" class="hidden" onclick="stopPlay()">ここでやめる</button>
   </div>
 
   <div id="feedback"></div>
@@ -224,7 +224,8 @@ function updateNav() {
   $('skip').disabled = done;
   $('next').disabled = !done;
   $('next').textContent = state.idx === TOTAL - 1 ? '結果を見る' : '次へ';
-  $('stop').style.display = tally().total >= LIMIT ? '' : 'none';
+  // 回答数がLIMIT以上になったら「ここでやめる」を表示する
+  $('stop').classList.toggle('hidden', tally().total < LIMIT);
 }
 
 function start() {
@@ -267,7 +268,10 @@ function render() {
     box.appendChild(b);
   });
 
-  $('feedback').textContent = a ? (a.ok ? '正解' : '不正解') : '';
+  const fb = $('feedback');
+  fb.textContent = a ? (a.ok ? '正解' : '不正解') : '';
+  fb.className = a ? (a.ok ? 'ok' : 'ng') : '';
+
   $('explanation').textContent = a ? `解説：${item.exp}` : '';
   $('explanation').classList.toggle('hidden', !a);
   updateNav();
@@ -328,8 +332,10 @@ function showResult() {
 
   show('resultView');
   $('resultView').innerHTML = `
-    <div class="result-code">番号：<code>${esc(state.id)}</code></div>
-    <h2>結果</h2>
+    <div class="meta">
+      <h2>結果</h2>
+      <div class="code-label">番号：<code>${esc(state.id)}</code></div>
+    </div>
 
     <div class="rate-box">
       <div class="rate-label">全問の正答率</div>
@@ -361,7 +367,7 @@ function showResult() {
       : `<p class="unanswered">未回答の問題が${TOTAL - t.total}問あります。</p>`}
 
     <div class="row">
-      ${u === -1 ? '' : '<button onclick="resume()">続きから解く</button>'}
+      ${u === -1 ? '' : '<button onclick="resume()">つづきから</button>'}
       <button onclick="resetQuiz()">リセットして最初から</button>
     </div>
     <div class="row">
