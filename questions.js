@@ -24,7 +24,7 @@ const QUESTIONS = [
   },
   {
     category: "プロフィール",
-    q: "家族は全部で何人？",
+    q: "存命の家族は全部で何人？",
     choices: ["2", "3", "4", "5", "6"],
     answer: 2,
     fixed: true,
@@ -54,6 +54,18 @@ const QUESTIONS = [
     fixed: true,
     difficulty: 1,
     exp: "兄と姉がいて私。母は死んでいるので親は父のみ。"
+  },
+  {
+    category: "プロフィール",
+    q: "母が死んだとき、自分は何歳？",
+    type: "range",
+    min: 0,
+    max: 15,
+    unit: "歳",
+    answer: 4,
+    fixed: true,
+    difficulty: 2,
+    exp: "事実そうらしい。生きていたときのことも死んだときのことも、ところどころで記憶はある。"
   },
   {
     category: "プロフィール",
@@ -447,11 +459,11 @@ const QUESTIONS = [
   },
   {
     category: "食・生活",
-    q: "",
-    choices: ["", "", "", ""],
+    q: "箱買いするほど好きな飲み物は何？",
+    choices: ["Dr Pepper", "コカ・コーラ", "MATCH", "A&W ルートビア"],
     answer: 0,
     fixed: true,
-    difficulty: 3,
-    exp: ""
+    difficulty: 2,
+    exp: "初めて飲んだのがいつかは覚えていないけれど、美味しすぎるので箱買いして飲んでいる。"
   },
 ];
