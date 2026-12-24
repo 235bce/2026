@@ -57,8 +57,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // qOrder[表示位置] = 問題番号（QUESTIONSの添字）
-// answers[問題番号] は回答済みなら { chosen, ok }（chosenは元の選択肢の番号）、未回答・スキップなら undefined
-// orders[問題番号][表示位置] = 元の選択肢の番号
+// answers[問題番号] は回答済みなら { chosen, ok }、未回答・スキップなら undefined
+//   4択は chosen が元の選択肢の番号、選択式は選んだ番号、バーは選んだ数値
+// orders[問題番号][表示位置] = 元の選択肢の番号（4択のみ使用）
 function defaultState() {
   return { id: '', started: false, stopped: false, idx: 0, qOrder: [], orders: [], answers: [] };
 }
@@ -77,6 +78,10 @@ function saveState() {
 }
 
 // 問題の属性
+function kindOf(qi) {
+  return QUESTIONS[qi].type || 'choice';
+}
+
 function levelOf(qi) {
   const d = Number(QUESTIONS[qi].difficulty);
   return Number.isInteger(d) ? Math.min(Math.max(d, 1), LEVEL_MAX) : DEFAULT_LEVEL;
@@ -88,6 +93,21 @@ function catOf(qi) {
 
 function stars(n) {
   return '★'.repeat(n) + '☆'.repeat(LEVEL_MAX - n);
+}
+
+// 正解を文字で表す
+function answerLabel(item) {
+  const kind = item.type || 'choice';
+  if (kind === 'range') return `${item.answer}${item.unit || ''}`;
+  return item.choices[item.answer];
+}
+
+// 答えが正解かどうかを判定する
+function judge(item, value) {
+  if ((item.type || 'choice') === 'range') {
+    return Math.abs(value - item.answer) <= (item.tolerance || 0);
+  }
+  return value === item.answer;
 }
 
 // 6文字の番号を作る
@@ -132,11 +152,13 @@ function ensureQOrder() {
   }
 }
 
-// 並び替えない問題（fixed: true）は元の順番のまま。それ以外は未設定のときだけランダムに並べる
+// 4択のうち fixed: true の問題は元の順番のまま。選択式・バーは並び替えない。それ以外は未設定のときだけランダムに並べる
 function ensureOrders() {
   for (let i = 0; i < TOTAL; i++) {
-    const n = QUESTIONS[i].choices.length;
-    if (QUESTIONS[i].fixed) {
+    const q = QUESTIONS[i];
+    if (!q.choices) continue;
+    const n = q.choices.length;
+    if (kindOf(i) !== 'choice' || q.fixed) {
       state.orders[i] = [...Array(n).keys()];
     } else if (!state.orders[i]) {
       state.orders[i] = shuffledOrder(n);
@@ -244,7 +266,6 @@ function render() {
   const qi = curQ();
   const item = QUESTIONS[qi];
   const a = state.answers[qi];
-  const order = state.orders[qi];
   const lv = levelOf(qi);
 
   // 難易度に応じてカードの背景を濃くする
@@ -257,32 +278,108 @@ function render() {
 
   const box = $('choices');
   box.innerHTML = '';
-  order.forEach(orig => {
+  const kind = kindOf(qi);
+  if (kind === 'list') renderPicker(box, item, a);
+  else if (kind === 'range') renderSlider(box, item, a);
+  else renderChoice(box, item, a, qi);
+
+  const fb = $('feedback');
+  fb.textContent = a ? (a.ok ? '正解' : '不正解') : '';
+  fb.className = a ? (a.ok ? 'ok' : 'ng') : '';
+
+  $('explanation').textContent = a
+    ? `${a.ok ? '' : `正解：${answerLabel(item)}\n`}解説：${item.exp}`
+    : '';
+  $('explanation').classList.toggle('hidden', !a);
+  updateNav();
+}
+
+// 4択：選択肢をボタンで並べる。選んだ時点で答えが決まる
+function renderChoice(box, item, a, qi) {
+  state.orders[qi].forEach(orig => {
     const b = document.createElement('button');
     b.textContent = item.choices[orig];
     b.disabled = !!a;
-    b.onclick = () => choose(orig);
+    b.onclick = () => answerQ(orig);
     if (a) {
       if (orig === item.answer) b.classList.add('correct');
       if (orig === a.chosen && !a.ok) b.classList.add('wrong');
     }
     box.appendChild(b);
   });
-
-  const fb = $('feedback');
-  fb.textContent = a ? (a.ok ? '正解' : '不正解') : '';
-  fb.className = a ? (a.ok ? 'ok' : 'ng') : '';
-
-  $('explanation').textContent = a ? `解説：${item.exp}` : '';
-  $('explanation').classList.toggle('hidden', !a);
-  updateNav();
 }
 
-// chosen には元の選択肢の番号を入れる
-function choose(orig) {
+// 選択式：多い選択肢を一覧から選ぶ。決定ボタンで答える
+function renderPicker(box, item, a) {
+  const wrap = document.createElement('div');
+  wrap.className = 'picker';
+
+  const sel = document.createElement('select');
+  sel.className = 'pick';
+  sel.add(new Option('選んでください', ''));
+  item.choices.forEach((c, i) => sel.add(new Option(c, String(i))));
+  if (a) {
+    sel.value = String(a.chosen);
+    sel.disabled = true;
+  }
+
+  const btn = document.createElement('button');
+  btn.className = 'decide';
+  btn.textContent = '決定';
+  btn.disabled = !!a;
+  btn.onclick = () => {
+    if (sel.value === '') return;
+    answerQ(Number(sel.value));
+  };
+
+  wrap.append(sel, btn);
+  box.appendChild(wrap);
+}
+
+// バー：数値を刻みで選ぶ。決定ボタンで答える
+function renderSlider(box, item, a) {
+  const min = item.min;
+  const max = item.max;
+  const step = item.step || 1;
+  const unit = item.unit || '';
+  const mid = min + Math.round((max - min) / 2 / step) * step;
+  const start = a ? a.chosen : min;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'range-wrap';
+
+  const out = document.createElement('output');
+  out.className = 'range-val';
+  out.textContent = `${start}${unit}`;
+
+  const slider = document.createElement('input');
+  slider.type = 'range';
+  slider.min = min;
+  slider.max = max;
+  slider.step = step;
+  slider.value = start;
+  slider.disabled = !!a;
+  slider.oninput = () => { out.textContent = `${slider.value}${unit}`; };
+
+  const ends = document.createElement('div');
+  ends.className = 'range-ends';
+  ends.innerHTML = `<span>${min}${unit}</span><span>${max}${unit}</span>`;
+
+  const btn = document.createElement('button');
+  btn.className = 'decide';
+  btn.textContent = '決定';
+  btn.disabled = !!a;
+  btn.onclick = () => answerQ(Number(slider.value));
+
+  wrap.append(out, slider, ends, btn);
+  box.appendChild(wrap);
+}
+
+// 回答の共通処理。4択・選択式・バーのどれからも呼ぶ
+function answerQ(value) {
   const qi = curQ();
   if (state.answers[qi]) return;  // 回答済みは変更不可
-  state.answers[qi] = { chosen: orig, ok: orig === QUESTIONS[qi].answer };
+  state.answers[qi] = { chosen: value, ok: judge(QUESTIONS[qi], value) };
   saveState();
   syncRemote();
   render();
