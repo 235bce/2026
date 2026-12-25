@@ -26,9 +26,13 @@ const QUESTIONS = [
   {
     category: "プロフィール",
     q: "存命の家族は自分を入れて何人？",
-    choices: ["2", "3", "4", "5", "6"],
-    answer: 2,
-    fixed: true,
+    type: "range",
+    min: 1,
+    max: 5,
+    step: 1,
+    unit: "人",
+    tolerance: 0,
+    answer: 4,
     difficulty: 1,
     exp: "2問後でまとめてする。"
   },

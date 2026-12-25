@@ -11,7 +11,8 @@
 <h1>KILLAのクイズ</h1>
 
 <div id="startView" class="card hidden">
-  <p class="muted">KILLAに関するクイズが出題されます。解き進めていくほど難易度が上がります。<br>10問以上解くと結果を見ることができます。</p>
+  <p class="muted">KILLAに関するクイズが出題されます。解き進めていくほど難易度が上がります。<br>10問以上解くと成績を見ることができます。</p>
+  <p class="muted">答え方は3種類あります。<br><strong>選択肢から選ぶ問題</strong>は、選ぶとすぐに回答が確定されます。<br><strong>一覧から選ぶ問題</strong>と<strong>数値を決める問題</strong>は、選択してから決定を押してください。</p>
   <div class="row">
     <button class="start-btn" onclick="start()">スタート</button>
   </div>
@@ -430,19 +431,21 @@ function stopPlay() {
   showResult();
 }
 
-// 内訳の一行（ラベル・バー・正解数）を作る
+// 内訳を表で出す。項目と正解数は左寄せ、正答率は右寄せ。バーは行の下に幅いっぱいで出す
 function barList(map, labelOf, sortNum) {
   if (map.size === 0) return '<p class="muted">まだ回答がありません。</p>';
   let entries = [...map.entries()];
   if (sortNum) entries.sort((a, b) => a[0] - b[0]);
-  return entries.map(([k, v]) => {
+  const rows = entries.map(([k, v]) => {
     const r = Math.round(v.correct / v.total * 100);
-    return `<div class="bar-row">
-      <div>${labelOf(k)}</div>
-      <div class="bar"><div class="bar-fill" style="width:${r}%"></div></div>
-      <div class="bar-num">${v.correct}/${v.total}（${r}%）</div>
-    </div>`;
+    return `<tr>
+      <td class="lbl">${labelOf(k)}</td>
+      <td class="cnt">${v.correct}/${v.total}</td>
+      <td class="pct">${r}%</td>
+    </tr>
+    <tr class="bar-r"><td colspan="3"><div class="bar"><div class="bar-fill" style="width:${r}%"></div></div></td></tr>`;
   }).join('');
+  return `<table class="stat">${rows}</table>`;
 }
 
 function showResult() {

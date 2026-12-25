@@ -150,3 +150,13 @@ body.has-sticky { padding-bottom: 0; }
 .cat-food { color: #B5651D; background: #FDF0E4; border-color: #F0C79A; }
 .cat-hobby { color: #6B4FA0; background: #F1ECF9; border-color: #C4B3E4; }
 .cat-none { color: #5b6b78; background: #f4f6f8; border-color: #cfd6dd; }
+
+/* 結果画面の内訳表：項目と正解数は左寄せ、正答率は右寄せ。バーは行の下に幅いっぱい */
+.stat { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.stat td { border: none; padding: 6px 4px 2px; font-size: 0.9rem; vertical-align: middle; }
+.stat td.lbl { text-align: left; }
+.stat td.cnt { text-align: left; color: #3a4a57; white-space: nowrap; }
+.stat td.pct { text-align: right; font-weight: bold; color: var(--theme-dark); white-space: nowrap; width: 4em; }
+.stat tr.bar-r td { padding: 2px 4px 10px; }
+.stat .bar { height: 10px; background: #e6f0f6; border-radius: 5px; overflow: hidden; }
+.stat .bar-fill { height: 100%; background: var(--theme); }
