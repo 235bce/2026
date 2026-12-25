@@ -40,19 +40,16 @@ function render(d) {
     const item = QUESTIONS[qi];
     const a = d.answers[qi];
     if (!a) {
-      return `<tr><td class="col-num">${pos + 1}</td><td>${esc(item.q)}</td><td class="muted">未回答</td><td class="col-mark">-</td></tr>`;
+      return `<tr><td class="col-num">${pos + 1}</td><td class="muted">未回答</td><td class="col-mark">-</td></tr>`;
     }
-    const mark = a.ok ? '○' : '×';
-    const mine = esc(labelOf(item, a.chosen));
-    const right = a.ok ? '' : `<div class="muted">正解：${esc(correctLabelOf(item))}</div>`;
-    return `<tr><td class="col-num">${pos + 1}</td><td>${esc(item.q)}</td><td>${mine}${right}</td><td class="col-mark">${mark}</td></tr>`;
+    return `<tr><td class="col-num">${pos + 1}</td><td>${esc(item.q)}</td><td class="col-mark">${a.ok ? '○' : '×'}</td></tr>`;
   }).join('');
 
   $('box').innerHTML = `
     <h2>${esc(d.name)}さんの成績</h2>
     <p>${d.correct}/${d.total} 問</p>
     <table>
-      <tr><th class="col-num">番号</th><th>問題</th><th>回答</th><th class="col-mark">正誤</th></tr>
+      <tr><th class="col-num">番号</th><th>問題</th><th class="col-mark">正誤</th></tr>
       ${rows}
     </table>`;
 }
