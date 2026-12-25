@@ -24,7 +24,7 @@
 <div id="quizView" class="card hidden">
   <div class="meta">
     <div class="muted" id="progress"></div>
-    <div class="code-label">番号：<code id="code"></code></div>
+    <div class="cat-label" id="category"></div>
   </div>
   <p id="question"></p>
   <div id="choices" class="choices"></div>
@@ -77,6 +77,17 @@ function saveState() {
   localStorage.setItem(STATE_KEY, JSON.stringify(state));
 }
 
+// 刻みの小数点以下の桁数（step: 0.1 なら1）
+function decimalsOf(step) {
+  const s = String(step);
+  return s.includes('.') ? s.split('.')[1].length : 0;
+}
+
+// 刻みに合わせて小数点以下の桁数をそろえた文字にする
+function fmtNum(v, step) {
+  return Number(v).toFixed(decimalsOf(step));
+}
+
 // 問題の属性
 function kindOf(qi) {
   return QUESTIONS[qi].type || 'choice';
@@ -98,14 +109,14 @@ function stars(n) {
 // 正解を文字で表す
 function answerLabel(item) {
   const kind = item.type || 'choice';
-  if (kind === 'range') return `${item.answer}${item.unit || ''}`;
+  if (kind === 'range') return `${fmtNum(item.answer, item.step || 1)}${item.unit || ''}`;
   return item.choices[item.answer];
 }
 
 // 答えが正解かどうかを判定する
 function judge(item, value) {
   if ((item.type || 'choice') === 'range') {
-    return Math.abs(value - item.answer) <= (item.tolerance || 0);
+    return Math.abs(Number(value) - item.answer) <= (item.tolerance || 0) + 1e-9;
   }
   return value === item.answer;
 }
@@ -273,7 +284,7 @@ function render() {
   for (let l = 1; l <= LEVEL_MAX; l++) qv.classList.toggle('lv' + l, l === lv);
 
   $('progress').innerHTML = `第${state.idx + 1}問 / 全${TOTAL}問<br><span class="level">難易度 ${stars(lv)}</span>`;
-  $('code').textContent = state.id;
+  $('category').textContent = catOf(qi);
   $('question').textContent = item.q;
 
   const box = $('choices');
@@ -336,21 +347,21 @@ function renderPicker(box, item, a) {
   box.appendChild(wrap);
 }
 
-// バー：数値を刻みで選ぶ。決定ボタンで答える
+// バー：数値を刻みで選ぶ（小数点以下にも対応）。決定ボタンで答える
 function renderSlider(box, item, a) {
   const min = item.min;
   const max = item.max;
   const step = item.step || 1;
   const unit = item.unit || '';
-  const mid = min + Math.round((max - min) / 2 / step) * step;
-  const start = a ? a.chosen : min;
+  const mid = Number((min + Math.round((max - min) / 2 / step) * step).toFixed(decimalsOf(step)));
+  const start = a ? Number(a.chosen) : mid;
 
   const wrap = document.createElement('div');
   wrap.className = 'range-wrap';
 
   const out = document.createElement('output');
   out.className = 'range-val';
-  out.textContent = `${start}${unit}`;
+  out.textContent = `${fmtNum(start, step)}${unit}`;
 
   const slider = document.createElement('input');
   slider.type = 'range';
@@ -359,17 +370,17 @@ function renderSlider(box, item, a) {
   slider.step = step;
   slider.value = start;
   slider.disabled = !!a;
-  slider.oninput = () => { out.textContent = `${slider.value}${unit}`; };
+  slider.oninput = () => { out.textContent = `${fmtNum(slider.value, step)}${unit}`; };
 
   const ends = document.createElement('div');
   ends.className = 'range-ends';
-  ends.innerHTML = `<span>${min}${unit}</span><span>${max}${unit}</span>`;
+  ends.innerHTML = `<span>${fmtNum(min, step)}${unit}</span><span>${fmtNum(max, step)}${unit}</span>`;
 
   const btn = document.createElement('button');
   btn.className = 'decide';
   btn.textContent = '決定';
   btn.disabled = !!a;
-  btn.onclick = () => answerQ(Number(slider.value));
+  btn.onclick = () => answerQ(Number(Number(slider.value).toFixed(decimalsOf(step))));
 
   wrap.append(out, slider, ends, btn);
   box.appendChild(wrap);
@@ -430,10 +441,7 @@ function showResult() {
 
   show('resultView');
   $('resultView').innerHTML = `
-    <div class="meta">
-      <h2>結果</h2>
-      <div class="code-label">番号：<code>${esc(state.id)}</code></div>
-    </div>
+    <h2>結果</h2>
 
     <div class="rate-box">
       <div class="rate-label">全問の正答率</div>

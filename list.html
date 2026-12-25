@@ -10,9 +10,7 @@
 
 <h1>問題一覧</h1>
 
-<div class="card" id="listCard">
-  <p class="muted">最初の10問は基本問題として、難易度は1と2が混在しています。</p>
-</div>
+<div class="card" id="listCard"></div>
 
 <script src="questions.js"></script>
 <script>
@@ -84,7 +82,6 @@ function makeQOrder() {
   return basic.concat(ordered);
 }
 
-// 並び替えない問題（fixed: true）は元の順番のまま。それ以外は未設定のときだけランダムに並べる
 // 4択のうち fixed: true の問題は元の順番のまま。選択式・バーは並び替えない。それ以外は未設定のときだけランダムに並べる
 function ensureOrders(state) {
   for (let i = 0; i < TOTAL; i++) {
@@ -123,7 +120,6 @@ function renderList(state) {
     <table>
       <tbody id="listBody"></tbody>
     </table>
-    <p class="muted">番号：<code>${state.id}</code></p>
     <div class="row">
       <a class="btn" href="ranking.html">ランキング</a>
       <a class="btn" href="index.html">クイズに戻る</a>
@@ -157,11 +153,15 @@ function renderList(state) {
     tdNo.className = 'col-num';
     tdNo.textContent = pos + 1;
 
+    // 問題文の上に小さくカテゴリを出す
     const tdQ = document.createElement('td');
+    const cat = document.createElement('div');
+    cat.className = 'cat-tag';
+    cat.textContent = QUESTIONS[qi].category || '未分類';
     const link = document.createElement('a');
     link.href = `index.html?q=${qi}`;
     link.textContent = QUESTIONS[qi].q;
-    tdQ.appendChild(link);
+    tdQ.append(cat, link);
 
     const tdMark = document.createElement('td');
     tdMark.className = 'col-mark';
