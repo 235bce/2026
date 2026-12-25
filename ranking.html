@@ -6,9 +6,14 @@
 <title>KILLAのクイズ ランキング</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="has-sticky">
 
 <h1>ランキング</h1>
+
+<div class="card" id="nameCard">
+  <h2>表示名</h2>
+  <div id="nameBox"></div>
+</div>
 
 <div class="card">
   <h2 id="titleLimit"></h2>
@@ -20,7 +25,7 @@
   <div class="table-wrap" id="rank-all"><p class="muted">ランキングを読み込み中です。</p></div>
 </div>
 
-<div class="row">
+<div class="sticky-nav row">
   <a class="btn" href="index.html">クイズに戻る</a>
   <a class="btn" href="list.html">問題一覧</a>
 </div>
@@ -29,6 +34,8 @@
 const LIMIT = 10;  // index.html と同じ値にする
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwSkQiE2v7xl7yo2WFPZCpTO3EWNOH6pzUiHmT7rQCiVwsOuidDOj_TK1DO6pKCu6C7NA/exec';
 const STATE_KEY = 'killaQuizState';
+const PREF_KEY = 'killaRankPref';
+const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // この端末に保存されている自分の番号（未スタートなら空）
@@ -43,23 +50,79 @@ function myCode() {
 
 const me = myCode();
 
-// 順位はGAS側で同順位を付けて返す。自分の番号と一致する行には「あなた」を順位の後ろに付ける
+// 名前の設定。asked：一度でも答えたか、name：載せる名前（空なら匿名）
+function loadPref() {
+  try {
+    return JSON.parse(localStorage.getItem(PREF_KEY)) || { asked: false, name: '' };
+  } catch (e) {
+    return { asked: false, name: '' };
+  }
+}
+
+function savePref(p) {
+  localStorage.setItem(PREF_KEY, JSON.stringify(p));
+}
+
+let pref = loadPref();
+
+function renderNamePart() {
+  const box = $('nameBox');
+  if (!me) {
+    box.innerHTML = '<p class="muted">スタートすると、ここに自分の成績が出ます。</p>';
+    return;
+  }
+  if (!pref.asked) {
+    showPanel();
+    return;
+  }
+  box.innerHTML = `<p>表示名：${pref.name ? esc(pref.name) : '匿名'} <button class="small" onclick="showPanel()">変更</button></p>`;
+}
+
+function showPanel() {
+  $('nameBox').innerHTML = `
+    <p>ランキングに名前を載せますか。</p>
+    <p class="muted">載せない場合は「匿名」と表示されます。あとから変更できます。</p>
+    <div class="row"><input id="rankName" class="name-input" maxlength="12" placeholder="名前（12文字まで）" value="${esc(pref.name || '')}"></div>
+    <div class="row">
+      <button class="decide" onclick="decideName(true)">載せる</button>
+      <button onclick="decideName(false)">載せない</button>
+    </div>
+    <p id="nameMsg" class="muted"></p>`;
+}
+
+async function decideName(useName) {
+  const name = useName ? $('rankName').value.trim().slice(0, 12) : '';
+  if (useName && !name) {
+    $('nameMsg').textContent = '名前を入力してください。';
+    return;
+  }
+  $('nameMsg').textContent = '保存しています。';
+  try {
+    const r = await fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action: 'name', id: me, name })
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error('name');
+    pref = { asked: true, name };
+    savePref(pref);
+    renderNamePart();
+    loadAll();
+  } catch (e) {
+    $('nameMsg').textContent = '保存に失敗しました。';
+  }
+}
+
+// 自分の番号と一致する行には「あなた」を順位の右側に付ける
 function rankingTable(list) {
   if (list.length === 0) return '<p class="muted">まだ記録がありません。</p>';
   const rows = list.map(r => {
     const isMe = me && r.code === me;
     const you = isMe ? '<span class="you">あなた</span>' : '';
-    return `<tr class="${isMe ? 'me' : ''}"><td>${r.rank}${you}</td><td>${r.correct}</td><td>${r.total}</td><td>${esc(r.date)}</td></tr>`;
+    return `<tr class="${isMe ? 'me' : ''}"><td class="rk"><span class="rn">${r.rank}</span>${you}</td><td>${esc(r.name || '匿名')}</td><td>${r.correct}</td><td>${r.total}</td><td>${esc(r.date)}</td></tr>`;
   }).join('');
-  return `<table class="rank"><tr><th>順位</th><th>正解</th><th>回答数</th><th>日付</th></tr>${rows}</table>`;
-}
-
-// 自分の記録が上位に無い場合は、その旨を一言添える
-function meNote(list) {
-  if (!me) return '';
-  return list.some(r => r.code === me)
-    ? ''
-    : '<p class="me-note">あなたの記録は、上位10件には入っていません。</p>';
+  return `<table class="rank"><tr><th>順位</th><th>名前</th><th>正解</th><th>回答数</th><th>日付</th></tr>${rows}</table>`;
 }
 
 async function loadRanking(kind, elId) {
@@ -67,15 +130,20 @@ async function loadRanking(kind, elId) {
     const r = await fetch(`${GAS_URL}?action=list&kind=${kind}`);
     const d = await r.json();
     if (!d.ok) throw new Error('ranking');
-    document.getElementById(elId).innerHTML = rankingTable(d.list) + meNote(d.list);
+    $(elId).innerHTML = rankingTable(d.list);
   } catch (e) {
-    document.getElementById(elId).innerHTML = '<p class="muted">ランキングの取得に失敗しました。</p>';
+    $(elId).innerHTML = '<p class="muted">ランキングの取得に失敗しました。</p>';
   }
 }
 
-document.getElementById('titleLimit').textContent = `最初の${LIMIT}問までのランキング`;
-loadRanking('limit', 'rank-limit');
-loadRanking('all', 'rank-all');
+function loadAll() {
+  loadRanking('limit', 'rank-limit');
+  loadRanking('all', 'rank-all');
+}
+
+$('titleLimit').textContent = `最初の${LIMIT}問までのランキング`;
+renderNamePart();
+loadAll();
 </script>
 </body>
 </html>

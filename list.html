@@ -6,11 +6,16 @@
 <title>KILLAのクイズ 問題一覧</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="has-sticky">
 
 <h1>問題一覧</h1>
 
 <div class="card" id="listCard"></div>
+
+<div class="sticky-nav row">
+  <a class="btn" href="ranking.html">ランキング</a>
+  <a class="btn" href="index.html">クイズに戻る</a>
+</div>
 
 <script src="questions.js"></script>
 <script>
@@ -119,11 +124,7 @@ function renderList(state) {
     <p class="muted">最初の${BASIC_COUNT}問は基本問題として出題順を固定しています。</p>
     <table>
       <tbody id="listBody"></tbody>
-    </table>
-    <div class="row">
-      <a class="btn" href="ranking.html">ランキング</a>
-      <a class="btn" href="index.html">クイズに戻る</a>
-    </div>`;
+    </table>`;
 
   const answers = state.answers || [];
   const tbody = $('listBody');

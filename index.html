@@ -33,7 +33,7 @@
     <a class="btn" href="list.html">問題一覧</a>
     <button id="skip" onclick="skip()">スキップ</button>
     <button id="next" disabled onclick="next()">次へ</button>
-    <button id="stop" class="hidden" onclick="stopPlay()">ここでやめる</button>
+    <button id="stop" class="hidden" onclick="stopPlay()">成績を見る</button>
   </div>
 
   <div id="feedback"></div>
@@ -315,7 +315,7 @@ function render() {
 
 // 4択：選択肢をボタンで並べる。選んだ時点で答えが決まる
 function renderChoice(box, item, a, qi) {
-    box.classList.add('n' + state.orders[qi].length);
+    // box.classList.add('n' + state.orders[qi].length);
     state.orders[qi].forEach(orig => {
     const b = document.createElement('button');
     b.textContent = item.choices[orig];

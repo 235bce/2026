@@ -96,7 +96,7 @@ h3 { font-size: 1rem; color: var(--theme-dark); margin: 16px 0 4px; }
 tr.level-row td { background: var(--theme-light); color: var(--theme-dark); font-weight: bold; font-size: 0.9rem; text-align: left; border-bottom: 1px solid var(--theme-line); }
 
 /* 選択式 */
-.picker { display: flex; gap: 8px; margin-top: 8px; }
+.picker { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .pick { flex: 1; font-size: 1rem; padding: 10px; border: 1px solid var(--theme-line); border-radius: 6px; background: #fff; color: #1B2A36; }
 .decide { font-weight: bold; padding: 10px 18px; background: var(--theme); color: #fff; border-color: var(--theme); }
 .decide:hover:not(:disabled) { background: var(--theme-dark); }
@@ -104,7 +104,12 @@ tr.level-row td { background: var(--theme-light); color: var(--theme-dark); font
 /* バー */
 .range-wrap { margin-top: 8px; }
 .range-val { display: block; text-align: center; font-size: 1.8rem; font-weight: bold; color: var(--theme-dark); }
-.range-wrap input[type=range] { width: 100%; margin: 8px 0; }
+.range-wrap input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; margin: 8px 0; background: transparent; }
+.range-wrap input[type=range]::-webkit-slider-runnable-track { height: 10px; background: var(--theme-line); border-radius: 5px; }
+.range-wrap input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border-radius: 50%; background: var(--theme); border: none; }
+.range-wrap input[type=range]::-moz-range-track { height: 10px; background: var(--theme-line); border-radius: 5px; }
+.range-wrap input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--theme); border: none; }
+.range-wrap input[type=range]:disabled { opacity: 0.5; }
 .range-ends { display: flex; justify-content: space-between; font-size: 0.85rem; color: #5b6b78; }
 .range-wrap .decide { display: block; margin: 12px auto 0; }
 
@@ -115,6 +120,15 @@ tr.level-row td { background: var(--theme-light); color: var(--theme-dark); font
 .card > :first-child { margin-top: 0; }
 .card h2 { margin: 0 0 8px; }
 
-/* 問題形式が変わってもカードの高さを変えない */
-.choices { min-height: calc(4 * 3.2em + 36px); display: flex; flex-direction: column; }
-.choices.n2 button, .choices.n3 button { flex: 1 1 0; height: auto; }
+/* 画面下の固定バー。ページの末尾で浮かないように、bodyの下余白をなくす */
+body.has-sticky { padding-bottom: 0; }
+.sticky-nav.row { position: sticky; bottom: 0; z-index: 5; margin: 16px -16px 0; padding: 10px 16px; background: #fff; border-top: 1px solid var(--theme-line); box-shadow: 0 -2px 6px rgba(0,0,0,0.06); }
+
+/* ランキング：順位の数字は固定幅の枠で中央に置き、「あなた」は右側に続けて出す */
+.rank td.rk { text-align: left; white-space: nowrap; }
+.rank .rn { display: inline-block; width: 2em; text-align: center; }
+.you { display: inline-block; margin-left: 4px; padding: 0 5px; font-size: 0.7rem; background: var(--theme); color: #fff; border-radius: 4px; font-weight: normal; vertical-align: middle; white-space: nowrap; }
+
+/* 名前入力 */
+.name-input { font-size: 1rem; padding: 8px; width: 100%; max-width: 280px; border: 1px solid var(--theme-line); border-radius: 6px; }
+.small { font-size: 0.85rem; padding: 2px 8px; }
