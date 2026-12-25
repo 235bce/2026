@@ -80,8 +80,7 @@ body.has-sticky { padding-bottom: 0; }
 /* 選択肢：同じ高さ、文字は中央 */
 .choices { margin-top: 8px; }
 .choices button {
-  font-weight: 500;
-  font-size: 0.95rem;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
