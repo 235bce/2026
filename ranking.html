@@ -120,7 +120,7 @@ function rankingTable(list) {
   const rows = list.map(r => {
     const isMe = me && r.code === me;
     const you = isMe ? '<span class="you">あなた</span>' : '';
-      return `<tr class="${isMe ? 'me' : ''}"><td class="rk"><span class="rn">${r.rank}</span>${you}</td><td>${esc(r.name || '匿名')}</td><td>${r.correct}/${r.total}問</td><td>${esc(r.date)}</td></tr>`;
+      return `<tr class="${isMe ? 'me' : ''}"><td class="rk"><span class="rn">${r.rank}</span>${you}</td><td>${esc(r.name || '匿名')}</td><td>${r.correct}/${r.total} 問</td><td>${esc(r.date)}</td></tr>`;
   }).join('');
   return `<table class="rank"><tr><th>順位</th><th>名前</th><th>正解/回答</th><th>日付</th></tr>${rows}</table>`;
 }

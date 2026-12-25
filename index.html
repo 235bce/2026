@@ -440,7 +440,7 @@ function barList(map, labelOf, sortNum) {
     const r = Math.round(v.correct / v.total * 100);
     return `<tr>
       <td class="lbl">${labelOf(k)}</td>
-      <td class="cnt">${v.correct}/${v.total}問</td>
+      <td class="cnt">${v.correct}/${v.total} 問</td>
       <td class="pct">${r}%</td>
     </tr>
     <tr class="bar-r"><td colspan="3"><div class="bar"><div class="bar-fill" style="width:${r}%"></div></div></td></tr>`;
@@ -461,13 +461,13 @@ function showResult() {
     <h2>結果</h2>
 
     <div class="res-main">
-      <div class="res-frac">${t.correct}<span class="res-unit">問</span><span class="res-sep">/</span>${t.total}<span class="res-unit">問中</span></div>
-      <div class="res-sub">正答率 ${rate}%</div>
+      <div class="res-frac">${t.correct}/${t.total} 問</div>
+      <div class="res-sub">正解 / 回答　正答率 ${rate}%</div>
     </div>
 
     <div class="res-box">
       <div class="res-label">最初の${LIMIT}問まで</div>
-      <div class="res-small"><strong>${t.limitCorrect}/${t.limitTotal}問</strong>　正答率 ${limitRate}%</div>
+      <div class="res-small"><strong>${t.limitCorrect}/${t.limitTotal} 問</strong>　正答率 ${limitRate}%</div>
     </div>
 
     <h3>難易度別</h3>

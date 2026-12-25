@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
 
+/* ========== 共通 ========== */
 :root {
   --theme: #1D9BF0;
   --theme-dark: #1A7FC4;
@@ -7,72 +8,29 @@
   --theme-line: #B9DFF8;
 }
 
-body { font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif; font-weight: 500; max-width: 640px; margin: 0 auto; padding: 16px; line-height: 1.6; color: #1B2A36; background: #fff; text-align: left; }
+body {
+  font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  font-weight: 500;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+  line-height: 1.6;
+  color: #1B2A36;
+  background: #fff;
+  text-align: left;
+}
+body.has-sticky { padding-bottom: 0; }
+
 h1 { font-size: 1.4rem; color: var(--theme-dark); border-bottom: 3px solid var(--theme); padding-bottom: 6px; margin-top: 0; }
-h2 { font-size: 1.15rem; color: var(--theme-dark); }
-.card { border: 1px solid var(--theme-line); 
-  /* border-top: 4px solid var(--theme);  */
-  border-radius: 8px; padding: 16px; margin-top: 12px; background: #fff; }
+h2 { font-size: 1.15rem; color: var(--theme-dark); margin: 0 0 8px; }
+h3 { font-size: 1rem; color: var(--theme-dark); margin: 14px 0 0; }
+
+.card { border: 1px solid var(--theme-line); border-radius: 8px; padding: 16px; margin-top: 12px; background: #fff; }
+.card > :first-child { margin-top: 0; }
 .muted { color: #5b6b78; font-size: 0.9rem; }
 .hidden { display: none !important; }
-button, a.btn { font-family: inherit; font-size: 1rem; padding: 8px 14px; cursor: pointer; border: 1px solid var(--theme); border-radius: 6px; background: #fff; color: var(--theme-dark); text-decoration: none; display: inline-block; box-sizing: border-box; }
-button:hover:not(:disabled), a.btn:hover { background: var(--theme-light); }
-button:disabled, a.btn.disabled { color: #aab4bd; border-color: #d5dde3; cursor: default; pointer-events: none; background: #fff; }
-code { font-size: 0.95rem; letter-spacing: 0.1em; color: var(--theme-dark); }
-
-/* 進行表示と番号は同じ行で上下位置を揃える */
-.meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-
-/* ボタン行だけ中央揃え */
-.row { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-
-/* スタートボタン */
-.start-btn { font-size: 1.2rem; font-weight: bold; padding: 12px 28px; background: var(--theme); color: #fff; border: 1px solid var(--theme); border-radius: 8px; }
-.start-btn:hover { background: var(--theme-dark); color: #fff; }
-
-/* 選択肢：同じ高さ、文字は左揃え */
-.choices { margin-top: 8px; }
-.choices button { font-weight: bold; display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; width: 100%; height: 3.2em; margin: 6px 0; padding: 0 12px; line-height: 1.4; border-color: var(--theme-line); color: #1B2A36; }
-.correct { background: #d4f5d4 !important; border-color: #7bc47b !important; }
-.wrong { background: #f8d4d4 !important; border-color: #d98080 !important; }
-
-/* 操作ボタン行：回答前後で位置が動かない */
-.nav { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--theme-line); }
-.nav button, .nav a.btn { min-width: 96px; padding: 10px 8px; text-align: center; }
-
-/* 結果・解説は操作ボタンの下に出す */
-#feedback { margin-top: 12px; min-height: 1.6em; font-size: 1.4rem; font-weight: bold; text-align: center; }
-#feedback.ok { color: #2a7a2a; }
-#feedback.ng { color: #c0392b; }
-#explanation { background: var(--theme-light); border-radius: 6px; padding: 10px; margin-top: 8px; white-space: pre-line; }
-
-/* 結果画面 */
-.result-code { text-align: right; font-size: 0.85rem; color: #5b6b78; }
-.rate-box { text-align: center; padding: 16px 8px; margin: 12px 0; border-radius: 8px; background: var(--theme-light); }
-.rate-box .rate { font-size: 2.4rem; font-weight: bold; color: var(--theme-dark); line-height: 1.2; }
-.rate-box .rate-label { font-size: 0.9rem; color: #3a4a57; }
-.score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.score-box { border: 1px solid var(--theme-line); border-radius: 8px; padding: 12px; text-align: center; background: #fff; }
-.score-box.limit { background: #F4FAFE; }
-.score-box.all { background: var(--theme-light); border-color: var(--theme); }
-.score-box .title { font-size: 0.85rem; color: #3a4a57; }
-.score-box .num { font-size: 1.6rem; font-weight: bold; color: var(--theme-dark); line-height: 1.3; }
-.score-box .sub { font-size: 0.85rem; color: #3a4a57; }
+.level { font-size: 0.9rem; color: var(--theme-dark); letter-spacing: 0.05em; }
 .unanswered { margin-top: 10px; font-size: 0.95rem; color: var(--theme-dark); }
-
-/* 表 */
-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-th, td { border-bottom: 1px solid var(--theme-line); padding: 6px; text-align: left; font-size: 0.95rem; vertical-align: middle; }
-th { background: var(--theme-light); color: var(--theme-dark); }
-th.col-num, td.col-num, th.col-mark, td.col-mark { width: 2.2em; min-width: 2.2em; padding: 6px 2px; text-align: center; white-space: nowrap; }
-td a { color: var(--theme-dark); }
-
-/* ランキング：自分の行 */
-tr.me { background: var(--theme-light); font-weight: bold; }
-.rank td:first-child { position: relative; text-align: center; padding-left: 3.4em; }
-.table-wrap { overflow-x: auto; }
-.rank th, .rank td { text-align: center; white-space: nowrap; padding: 6px 4px; font-size: 0.9rem; }
-.me-note { margin-top: 8px; font-size: 0.9rem; color: var(--theme-dark); }
 
 /* 難易度：背景を段階的に濃くする */
 .card.lv1 { background: #F4FBFE; }
@@ -80,27 +38,80 @@ tr.me { background: var(--theme-light); font-weight: bold; }
 .card.lv3 { background: #CDEBFA; }
 .card.lv4 { background: #A9DDF7; }
 .card.lv5 { background: #7FCBF2; }
-.level { font-size: 0.9rem; color: var(--theme-dark); letter-spacing: 0.05em; }
 
-/* 結果画面：難易度・分野の内訳 */
-h3 { font-size: 1rem; color: var(--theme-dark); margin: 16px 0 4px; }
-.bar-row { display: grid; grid-template-columns: 9em 1fr 9.5em; align-items: center; gap: 8px; margin: 6px 0; font-size: 0.9rem; }
-.bar { height: 10px; background: #e6f0f6; border-radius: 5px; overflow: hidden; }
-.bar-fill { height: 100%; background: var(--theme); }
-.bar-num { text-align: right; color: #3a4a57; white-space: nowrap; }
+/* ========== ボタン・行 ========== */
+button, a.btn {
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 8px 14px;
+  cursor: pointer;
+  border: 1px solid var(--theme);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--theme-dark);
+  text-decoration: none;
+  display: inline-block;
+  box-sizing: border-box;
+}
+button:hover:not(:disabled), a.btn:hover { background: var(--theme-light); }
+button:disabled { color: #aab4bd; border-color: #d5dde3; background: #fff; cursor: default; }
 
-.meta h2 { margin: 0; }
+/* ボタン行は中央揃え */
+.row { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
-/* 問題一覧の難易度の区切り行 */
-tr.level-row td { background: var(--theme-light); color: var(--theme-dark); font-weight: bold; font-size: 0.9rem; text-align: left; border-bottom: 1px solid var(--theme-line); }
+/* 画面下に固定する操作ボタン行。ページ末尾で浮かないよう、bodyの下余白をなくす */
+body.has-sticky { padding-bottom: 0; }
+.sticky-nav.row { position: sticky; bottom: 0; z-index: 5; margin: 16px -16px 0; padding: 10px 16px; background: #fff; border-top: 1px solid var(--theme-line); box-shadow: 0 -2px 6px rgba(0,0,0,0.06); }
 
-/* 選択式 */
-.picker { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.pick { flex: 1; font-size: 1rem; padding: 10px; border: 1px solid var(--theme-line); border-radius: 6px; background: #fff; color: #1B2A36; }
+/* スタートボタン */
+.start-btn { font-size: 1.2rem; font-weight: bold; padding: 12px 28px; background: var(--theme); color: #fff; border: 1px solid var(--theme); border-radius: 8px; }
+.start-btn:hover:not(:disabled) { background: var(--theme-dark); color: #fff; }
+
+/* 決定ボタン（選択式・バー） */
 .decide { font-weight: bold; padding: 10px 18px; background: var(--theme); color: #fff; border-color: var(--theme); }
 .decide:hover:not(:disabled) { background: var(--theme-dark); }
+.range-wrap .decide { display: block; margin: 12px auto 0; }
 
-/* バー */
+/* ========== クイズ画面 ========== */
+/* 進行表示と分野は同じ行。上下の位置を揃える */
+.meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cat-label { font-size: 0.8rem; color: var(--theme-dark); white-space: nowrap; }
+
+/* 選択肢：同じ高さ、文字は中央 */
+.choices { margin-top: 8px; }
+.choices button {
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 3.2em;
+  margin: 6px 0;
+  padding: 0 12px;
+  line-height: 1.4;
+  border-color: var(--theme-line);
+  color: #1B2A36;
+}
+.correct { background: #d4f5d4 !important; border-color: #7bc47b !important; }
+.wrong { background: #f8d4d4 !important; border-color: #d98080 !important; }
+
+/* 操作ボタン行：回答前後で位置が動かない */
+.nav { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--theme-line); }
+.nav button, .nav a.btn { min-width: 96px; padding: 10px 8px; text-align: center; }
+
+/* 正誤と解説は操作ボタンの下 */
+#feedback { margin-top: 12px; min-height: 1.6em; font-size: 1.4rem; font-weight: bold; text-align: center; }
+#feedback.ok { color: #2a7a2a; }
+#feedback.ng { color: #c0392b; }
+#explanation { background: var(--theme-light); border-radius: 6px; padding: 10px; margin-top: 8px; white-space: pre-line; }
+
+/* 選択式：リストの下に決定ボタン */
+.picker { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.pick { width: 100%; font-size: 1rem; padding: 10px; border: 1px solid var(--theme-line); border-radius: 6px; background: #fff; color: #1B2A36; }
+
+/* バー：つまみを太くして操作しやすくする */
 .range-wrap { margin-top: 8px; }
 .range-val { display: block; text-align: center; font-size: 1.8rem; font-weight: bold; color: var(--theme-dark); }
 .range-wrap input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; margin: 8px 0; background: transparent; }
@@ -110,78 +121,55 @@ tr.level-row td { background: var(--theme-light); color: var(--theme-dark); font
 .range-wrap input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--theme); border: none; }
 .range-wrap input[type=range]:disabled { opacity: 0.5; }
 .range-ends { display: flex; justify-content: space-between; font-size: 0.85rem; color: #5b6b78; }
-.range-wrap .decide { display: block; margin: 12px auto 0; }
 
-/* カテゴリ表示：クイズ画面は進行表示の右側、一覧は問題文の上 */
-.meta .cat-label { font-size: 0.8rem; color: var(--theme-dark); white-space: nowrap; }
+/* ========== 表（共通） ========== */
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+th, td { border-bottom: 1px solid var(--theme-line); padding: 6px; text-align: left; font-size: 0.95rem; vertical-align: middle; }
+th { background: var(--theme-light); color: var(--theme-dark); }
+td a { color: var(--theme-dark); }
+td.col-num, td.col-mark { width: 2.2em; min-width: 2.2em; padding: 6px 2px; text-align: center; white-space: nowrap; }
+tr.level-row td { background: var(--theme-light); color: var(--theme-dark); font-weight: bold; font-size: 0.9rem; text-align: left; border-bottom: 1px solid var(--theme-line); }
 
-.card > :first-child { margin-top: 0; }
-.card h2 { margin: 0 0 8px; }
-
-/* 画面下の固定バー。ページの末尾で浮かないように、bodyの下余白をなくす */
-body.has-sticky { padding-bottom: 0; }
-.sticky-nav.row { position: sticky; bottom: 0; z-index: 5; margin: 16px -16px 0; padding: 10px 16px; background: #fff; border-top: 1px solid var(--theme-line); box-shadow: 0 -2px 6px rgba(0,0,0,0.06); }
-
-/* 表示名のカード内の段落の下余白をなくす */
-#nameCard p { margin-bottom: 0; }
-
-/* 名前入力 */
-.name-input { font-size: 1rem; padding: 8px; width: 100%; max-width: 280px; border: 1px solid var(--theme-line); border-radius: 6px; }
-.small { font-size: 0.85rem; padding: 2px 8px; }
-
-/* ランキング：順位の数字の下に「あなた」を置く */
-.rank td.rk { text-align: center; white-space: nowrap; padding: 4px; }
-.rank .rn { display: block; line-height: 1.3; }
-.you { display: block; width: fit-content; margin: 0 auto; padding: 0 3px; font-size: 0.65rem; background: var(--theme); color: #fff; border-radius: 3px; font-weight: normal; line-height: 1.5; }
-
-/* 問題一覧：カテゴリは問題文の右下。余白がなければ次の行の右端に回る */
-.qcell a { flex: 0 1 auto; min-width: 0; }
-/* 問題一覧：分野ラベル（囲み・分野ごとに色を変える） */
+/* 問題一覧：分野ラベルは文末の空きに回り込ませる */
 .qtext { line-height: 1.4; }
 .cat-tail { float: right; margin: 4px 0 0 8px; padding: 1px 8px; font-size: 0.7rem; line-height: 1.5; white-space: nowrap; border: 1px solid; border-radius: 10px; }
-.cat-プロフィール { color: #1A7FC4; background: #E8F5FD; border-color: #9CD3F5; }
-.cat-学校 { color: #2E7D4F; background: #E6F4EC; border-color: #A8D8B9; }
-.cat-食・生活 { color: #B5651D; background: #FDF0E4; border-color: #F0C79A; }
-.cat-趣味 { color: #6B4FA0; background: #F1ECF9; border-color: #C4B3E4; }
-.cat-未分類 { color: #5b6b78; background: #f4f6f8; border-color: #cfd6dd; }
-
 .cat-profile { color: #1A7FC4; background: #E8F5FD; border-color: #9CD3F5; }
 .cat-school { color: #2E7D4F; background: #E6F4EC; border-color: #A8D8B9; }
 .cat-food { color: #B5651D; background: #FDF0E4; border-color: #F0C79A; }
 .cat-hobby { color: #6B4FA0; background: #F1ECF9; border-color: #C4B3E4; }
 .cat-none { color: #5b6b78; background: #f4f6f8; border-color: #cfd6dd; }
 
-/* 結果画面の内訳表：項目と正解数は左寄せ、正答率は右寄せ。バーは行の下に幅いっぱい */
-.stat { width: 100%; border-collapse: collapse; margin-top: 4px; }
-.stat td { border: none; padding: 6px 4px 2px; font-size: 0.9rem; vertical-align: middle; }
-.stat td.lbl { text-align: left; }
-.stat td.cnt { text-align: left; color: #3a4a57; white-space: nowrap; }
-.stat td.pct { text-align: right; font-weight: bold; color: var(--theme-dark); white-space: nowrap; width: 4em; }
-.stat tr.bar-r td { padding: 2px 4px 10px; }
-.stat .bar { height: 10px; background: #e6f0f6; border-radius: 5px; overflow: hidden; }
-.stat .bar-fill { height: 100%; background: var(--theme); }
+/* ========== ランキング ========== */
+.table-wrap { overflow-x: auto; }
+.rank th, .rank td { text-align: center; white-space: nowrap; padding: 6px 4px; font-size: 0.9rem; }
+.rank td.rk { padding: 4px; }
+/* 順位の数字の下に「あなた」を置く */
+.rank .rn { display: block; line-height: 1.3; }
+.you { display: block; width: fit-content; margin: 0 auto; padding: 0 3px; font-size: 0.65rem; background: var(--theme); color: #fff; border-radius: 3px; font-weight: normal; line-height: 1.5; }
+tr.me { background: var(--theme-light); font-weight: bold; }
 
-/* 結果画面：解いた数を分母にした表示。分数を大きく、余白を詰める */
-#resultView h3 { margin: 14px 0 0; }
+/* 表示名 */
+#nameCard p { margin-bottom: 0; }
+.name-input { font-size: 1rem; padding: 8px; width: 100%; max-width: 280px; border: 1px solid var(--theme-line); border-radius: 6px; }
+.small { font-size: 0.85rem; padding: 2px 8px; }
+
+/* ========== 結果画面 ========== */
+/* 解いた数を分母にした大きな分数 */
 .res-main { text-align: center; padding: 12px 8px; margin: 8px 0 0; border-radius: 8px; background: var(--theme-light); }
-.res-frac { font-size: 2.8rem; font-weight: bold; color: var(--theme-dark); line-height: 1.1; }
-.res-sep { margin: 0 4px; font-weight: 500; }
-.res-sub { font-size: 1rem; color: #3a4a57; margin-top: 4px; }
-.res-line { font-size: 1rem; margin: 10px 0 0; }
-.stat { margin-top: 0; }
-.stat td { padding: 4px 4px 0; font-size: 1rem; }
-.stat td.cnt { font-size: 1.2rem; font-weight: bold; color: #1B2A36; }
-.stat td.pct { font-size: 1rem; }
-.stat tr.bar-r td { padding: 2px 4px 8px; }
-
-/* 結果画面：単位つきの分数。スマホの幅でも崩れないように折り返しを許す */
 .res-frac { font-size: 2.4rem; font-weight: bold; color: var(--theme-dark); line-height: 1.2; white-space: nowrap; }
-.res-unit { font-size: 1rem; font-weight: 500; margin: 0 2px 0 4px; }
-.res-sep { margin: 0 2px; font-weight: 500; }
+.res-sub { font-size: 1rem; color: #3a4a57; margin-top: 4px; }
+
+/* 最初のLIMIT問までの枠（中央揃え） */
 .res-box { margin: 10px 0 0; padding: 10px 14px; border: 1px solid var(--theme-line); border-radius: 8px; background: #fff; text-align: center; }
 .res-label { font-size: 0.85rem; color: #5b6b78; }
 .res-small { font-size: 1rem; margin-top: 2px; }
 
-/* 内訳表：件数と正答率を右寄せにして、右端をそろえる */
+/* 内訳表：項目は左、件数と正答率は右寄せ。バーは行の下に幅いっぱい */
+.stat { width: 100%; border-collapse: collapse; margin-top: 0; }
+.stat td { border: none; padding: 4px 4px 0; font-size: 1rem; vertical-align: middle; }
+.stat td.lbl { text-align: left; }
 .stat td.cnt { text-align: right; font-size: 1rem; font-weight: bold; color: #1B2A36; white-space: nowrap; width: 5.2em; }
-.stat td.pct { text-align: right; width: 3.2em; }
+.stat td.pct { text-align: right; font-weight: bold; color: var(--theme-dark); white-space: nowrap; width: 3.2em; }
+.stat tr.bar-r td { padding: 2px 4px 8px; }
+.bar { height: 10px; background: #e6f0f6; border-radius: 5px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--theme); }
