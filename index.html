@@ -431,7 +431,7 @@ function stopPlay() {
   showResult();
 }
 
-// 内訳を表で出す。項目と正解数は左寄せ、正答率は右寄せ。バーは行の下に幅いっぱいで出す
+// 内訳を表で出す。項目は左寄せ、正解数と正答率は右寄せ。件数は「n/m問」で右端をそろえる
 function barList(map, labelOf, sortNum) {
   if (map.size === 0) return '<p class="muted">まだ回答がありません。</p>';
   let entries = [...map.entries()];
@@ -440,7 +440,7 @@ function barList(map, labelOf, sortNum) {
     const r = Math.round(v.correct / v.total * 100);
     return `<tr>
       <td class="lbl">${labelOf(k)}</td>
-      <td class="cnt">${v.correct}/${v.total}</td>
+      <td class="cnt">${v.correct}/${v.total}問</td>
       <td class="pct">${r}%</td>
     </tr>
     <tr class="bar-r"><td colspan="3"><div class="bar"><div class="bar-fill" style="width:${r}%"></div></div></td></tr>`;
@@ -460,23 +460,14 @@ function showResult() {
   $('resultView').innerHTML = `
     <h2>結果</h2>
 
-    <div class="rate-box">
-      <div class="rate-label">全問の正答率</div>
-      <div class="rate">${rate}%</div>
-      <div class="rate-label">${t.correct}問正解 / ${t.total}問回答</div>
+    <div class="res-main">
+      <div class="res-frac">${t.correct}<span class="res-unit">問</span><span class="res-sep">/</span>${t.total}<span class="res-unit">問中</span></div>
+      <div class="res-sub">正答率 ${rate}%</div>
     </div>
 
-    <div class="score-grid">
-      <div class="score-box limit">
-        <div class="title">最初の${LIMIT}問まで</div>
-        <div class="num">${t.limitCorrect} / ${t.limitTotal}</div>
-        <div class="sub">正答率 ${limitRate}%</div>
-      </div>
-      <div class="score-box all">
-        <div class="title">全問</div>
-        <div class="num">${t.correct} / ${t.total}</div>
-        <div class="sub">正答率 ${rate}%</div>
-      </div>
+    <div class="res-box">
+      <div class="res-label">最初の${LIMIT}問まで</div>
+      <div class="res-small"><strong>${t.limitCorrect}/${t.limitTotal}問</strong>　正答率 ${limitRate}%</div>
     </div>
 
     <h3>難易度別</h3>

@@ -160,3 +160,28 @@ body.has-sticky { padding-bottom: 0; }
 .stat tr.bar-r td { padding: 2px 4px 10px; }
 .stat .bar { height: 10px; background: #e6f0f6; border-radius: 5px; overflow: hidden; }
 .stat .bar-fill { height: 100%; background: var(--theme); }
+
+/* 結果画面：解いた数を分母にした表示。分数を大きく、余白を詰める */
+#resultView h3 { margin: 14px 0 0; }
+.res-main { text-align: center; padding: 12px 8px; margin: 8px 0 0; border-radius: 8px; background: var(--theme-light); }
+.res-frac { font-size: 2.8rem; font-weight: bold; color: var(--theme-dark); line-height: 1.1; }
+.res-sep { margin: 0 4px; font-weight: 500; }
+.res-sub { font-size: 1rem; color: #3a4a57; margin-top: 4px; }
+.res-line { font-size: 1rem; margin: 10px 0 0; }
+.stat { margin-top: 0; }
+.stat td { padding: 4px 4px 0; font-size: 1rem; }
+.stat td.cnt { font-size: 1.2rem; font-weight: bold; color: #1B2A36; }
+.stat td.pct { font-size: 1rem; }
+.stat tr.bar-r td { padding: 2px 4px 8px; }
+
+/* 結果画面：単位つきの分数。スマホの幅でも崩れないように折り返しを許す */
+.res-frac { font-size: 2.4rem; font-weight: bold; color: var(--theme-dark); line-height: 1.2; white-space: nowrap; }
+.res-unit { font-size: 1rem; font-weight: 500; margin: 0 2px 0 4px; }
+.res-sep { margin: 0 2px; font-weight: 500; }
+.res-box { margin: 10px 0 0; padding: 10px 14px; border: 1px solid var(--theme-line); border-radius: 8px; background: #fff; text-align: center; }
+.res-label { font-size: 0.85rem; color: #5b6b78; }
+.res-small { font-size: 1rem; margin-top: 2px; }
+
+/* 内訳表：件数と正答率を右寄せにして、右端をそろえる */
+.stat td.cnt { text-align: right; font-size: 1rem; font-weight: bold; color: #1B2A36; white-space: nowrap; width: 5.2em; }
+.stat td.pct { text-align: right; width: 3.2em; }
