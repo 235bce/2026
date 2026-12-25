@@ -13,8 +13,8 @@
 <div class="card" id="box"><p class="muted">読み込み中です。</p></div>
 
 <div class="sticky-nav row">
-  <a class="btn" href="ranking.html">ランキング</a>
   <a class="btn" href="index.html">クイズに戻る</a>
+  <a class="btn" href="ranking.html">ランキング</a>
 </div>
 
 <script src="questions.js"></script>
@@ -36,21 +36,36 @@ function correctLabelOf(item) {
 }
 
 function render(d) {
+  const pct = d.total ? Math.round(d.correct / d.total * 100) : 0;
+  const catClass = {
+    'プロフィール': 'cat-profile',
+    '学校': 'cat-school',
+    '食・生活': 'cat-food',
+    '趣味': 'cat-hobby',
+    'エンタメ・趣味': 'cat-hobby'
+  };
+
   const rows = d.qOrder.map((qi, pos) => {
     const item = QUESTIONS[qi];
     const a = d.answers[qi];
-    if (!a) {
-      return `<tr><td class="col-num">${pos + 1}</td><td class="muted">未回答</td><td class="col-mark">-</td></tr>`;
-    }
-    return `<tr><td class="col-num">${pos + 1}</td><td>${esc(item.q)}</td><td class="col-mark">${a.ok ? '○' : '×'}</td></tr>`;
+    const mark = a ? (a.ok ? '○' : '×') : '-';
+    const catName = item.category || '未分類';
+    const label = catName === 'エンタメ・趣味' ? '趣味' : catName;
+    return `<tr>
+      <td class="col-num">${pos + 1}</td>
+      <td class="q">${esc(item.q)}</td>
+      <td class="col-mark">${mark}</td>
+    </tr>`;
   }).join('');
 
   $('box').innerHTML = `
     <h2>${esc(d.name)}さんの成績</h2>
-    <p>${d.correct}/${d.total} 問</p>
-    <table>
-      <tr><th class="col-num">番号</th><th>問題</th><th class="col-mark">正誤</th></tr>
-      ${rows}
+    <div class="res-main">
+      <div class="res-frac">${d.correct}/${d.total} 問</div>
+      <div class="res-sub">正解 / 回答　正答率 ${pct}%</div>
+    </div>
+    <table class="fixed">
+      <tbody>${rows}</tbody>
     </table>`;
 }
 

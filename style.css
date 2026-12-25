@@ -176,3 +176,21 @@ tr.me { background: var(--theme-light); font-weight: bold; }
 
 /* 問題文：選択肢より先に目に入るように大きく太く、下に余白を取る */
 #question { font-size: 1.25rem; font-weight: 700; line-height: 1.5; color: #1B2A36; margin: 12px 0 18px; }
+
+/* ランキング：文字の太さと、中の行頭そろえ */
+.rank th, .rank td { font-weight: 600; }
+.rank .blk { display: inline-block; text-align: left; }
+.rank .blk > span { display: block; line-height: 1.4; }
+.rank .blk .pct { font-size: 0.8rem; }
+
+/* ランキング：成績は他のセルと同じ大きさで、普通の中央揃え */
+.rank td.score { text-align: center; font-size: 0.95rem; font-weight: 600; white-space: nowrap; }
+
+/* ランキング：1位から3位の行の色と、順位の横のメダル */
+.rank tr.top1 td { background: #FFF6D6; }
+.rank tr.top2 td { background: #F1F4F7; }
+.rank tr.top3 td { background: #F8EBDD; }
+.rank tr.top1.me td, .rank tr.top2.me td, .rank tr.top3.me td { background: var(--theme-light); }
+.rank .rn { display: block; line-height: 1.3; font-size: 1.3rem; }
+
+th.col-num, th.col-mark { width: 2.2em; min-width: 2.2em; padding: 6px 2px; text-align: center; white-space: nowrap; }

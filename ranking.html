@@ -116,15 +116,25 @@ async function decideName(useName) {
 // 自分の番号と一致する行には「あなた」を順位の数字の下に付ける
 function rankingTable(list) {
   if (list.length === 0) return '<p class="muted">まだ記録がありません。</p>';
+  const medal = { 1: '🥇', 2: '🥈', 3: '🥉' };
   const rows = list.map(r => {
     const isMe = me && r.code === me;
     const you = isMe ? '<span class="you">あなた</span>' : '';
+    const top = r.rank <= 3 ? `top top${r.rank}` : '';
     const detail = r.name
-      ? `<a class="btn small" href="detail.html?id=${esc(r.code)}">見る</a>`
+      ? `<a class="btn" href="detail.html?id=${esc(r.code)}">見る</a>`
       : '<span class="muted">非公開</span>';
-    return `<tr class="${isMe ? 'me' : ''}"><td class="rk"><span class="rn">${r.rank}</span>${you}</td><td>${esc(r.name || '匿名')}</td><td>${r.correct}/${r.total} 問</td><td>${esc(r.date)}</td><td>${detail}</td></tr>`;
+    const pct = r.total ? Math.round(r.correct / r.total * 100) : 0;
+    const [day, time] = String(r.date).split(' ');
+    return `<tr class="${isMe ? 'me' : ''} ${top}">
+      <td class="rk"><span class="rn">${medal[r.rank] ? medal[r.rank] : r.rank}</span>${you}</td>
+      <td>${esc(r.name || '匿名')}</td>
+      <td class="score">${r.correct}/${r.total} 問<br>${pct}%</td>
+      <td><div class="blk"><span>${esc(day || '')}</span><span>${esc(time || '')}</span></div></td>
+      <td>${detail}</td>
+    </tr>`;
   }).join('');
-  return `<table class="rank"><tr><th>順位</th><th>名前</th><th>正解/回答</th><th>日付</th><th>成績</th></tr>${rows}</table>`;
+  return `<table class="rank"><tr><th>順位</th><th>名前</th><th>成績</th><th>日付</th><th>詳細</th></tr>${rows}</table>`;
 }
 
 async function loadRanking(kind, elId) {
