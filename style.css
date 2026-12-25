@@ -69,7 +69,8 @@ td a { color: var(--theme-dark); }
 
 /* ランキング：自分の行 */
 tr.me { background: var(--theme-light); font-weight: bold; }
-.you { display: inline-block; margin-left: 4px; padding: 0 5px; font-size: 0.7rem; background: var(--theme); color: #fff; border-radius: 4px; font-weight: normal; white-space: nowrap; }
+.you { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); display: inline-block; padding: 0 5px; font-size: 0.7rem; background: var(--theme); color: #fff; border-radius: 4px; font-weight: normal; white-space: nowrap; }
+.rank td:first-child { position: relative; text-align: center; padding-left: 3.4em; }
 .table-wrap { overflow-x: auto; }
 .rank th, .rank td { text-align: center; white-space: nowrap; padding: 6px 4px; font-size: 0.9rem; }
 .me-note { margin-top: 8px; font-size: 0.9rem; color: var(--theme-dark); }
@@ -110,3 +111,10 @@ tr.level-row td { background: var(--theme-light); color: var(--theme-dark); font
 /* カテゴリ表示：クイズ画面は進行表示の右側、一覧は問題文の上 */
 .meta .cat-label { font-size: 0.8rem; color: var(--theme-dark); white-space: nowrap; }
 .cat-tag { font-size: 0.75rem; color: #5b6b78; line-height: 1.3; margin-bottom: 2px; }
+
+.card > :first-child { margin-top: 0; }
+.card h2 { margin: 0 0 8px; }
+
+/* 問題形式が変わってもカードの高さを変えない */
+.choices { min-height: calc(4 * 3.2em + 36px); display: flex; flex-direction: column; }
+.choices.n2 button, .choices.n3 button { flex: 1 1 0; height: auto; }

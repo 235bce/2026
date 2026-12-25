@@ -229,8 +229,15 @@ function firstUnanswered() {
   return -1;
 }
 
-// GASに進み具合を保存する。送信失敗時も画面は止めない
-async function syncRemote() {
+// 送信は順番に一件ずつ行う。同時に送ると、同じ番号の行が二つできることがあるため
+let syncChain = Promise.resolve();
+
+function syncRemote() {
+  syncChain = syncChain.then(sendProgress);
+  return syncChain;
+}
+
+async function sendProgress() {
   const t = tally();
   try {
     await fetch(GAS_URL, {
@@ -288,6 +295,7 @@ function render() {
   $('question').textContent = item.q;
 
   const box = $('choices');
+  box.className = 'choices';
   box.innerHTML = '';
   const kind = kindOf(qi);
   if (kind === 'list') renderPicker(box, item, a);
@@ -307,7 +315,8 @@ function render() {
 
 // 4択：選択肢をボタンで並べる。選んだ時点で答えが決まる
 function renderChoice(box, item, a, qi) {
-  state.orders[qi].forEach(orig => {
+    box.classList.add('n' + state.orders[qi].length);
+    state.orders[qi].forEach(orig => {
     const b = document.createElement('button');
     b.textContent = item.choices[orig];
     b.disabled = !!a;
@@ -320,7 +329,7 @@ function renderChoice(box, item, a, qi) {
   });
 }
 
-// 選択式：多い選択肢を一覧から選ぶ。決定ボタンで答える
+// 選択式：多い選択肢を一覧から選ぶ。選んでから決定ボタンを押すと答えになる
 function renderPicker(box, item, a) {
   const wrap = document.createElement('div');
   wrap.className = 'picker';
@@ -329,32 +338,31 @@ function renderPicker(box, item, a) {
   sel.className = 'pick';
   sel.add(new Option('選んでください', ''));
   item.choices.forEach((c, i) => sel.add(new Option(c, String(i))));
-  if (a) {
-    sel.value = String(a.chosen);
-    sel.disabled = true;
-  }
 
   const btn = document.createElement('button');
   btn.className = 'decide';
   btn.textContent = '決定';
-  btn.disabled = !!a;
-  btn.onclick = () => {
-    if (sel.value === '') return;
-    answerQ(Number(sel.value));
-  };
+  btn.disabled = true;  // 選ぶまで押せない
+
+  if (a) {
+    sel.value = String(a.chosen);
+    sel.disabled = true;
+  } else {
+    sel.onchange = () => { btn.disabled = sel.value === ''; };
+    btn.onclick = () => answerQ(Number(sel.value));
+  }
 
   wrap.append(sel, btn);
   box.appendChild(wrap);
 }
 
-// バー：数値を刻みで選ぶ（小数点以下にも対応）。決定ボタンで答える
+// バー：数値を刻みで選ぶ（小数点以下にも対応）。初期位置は最小値。つまみに触ると決定ボタンが押せる
 function renderSlider(box, item, a) {
   const min = item.min;
   const max = item.max;
   const step = item.step || 1;
   const unit = item.unit || '';
-  const mid = Number((min + Math.round((max - min) / 2 / step) * step).toFixed(decimalsOf(step)));
-  const start = a ? Number(a.chosen) : mid;
+  const start = a ? Number(a.chosen) : min;
 
   const wrap = document.createElement('div');
   wrap.className = 'range-wrap';
@@ -379,8 +387,14 @@ function renderSlider(box, item, a) {
   const btn = document.createElement('button');
   btn.className = 'decide';
   btn.textContent = '決定';
-  btn.disabled = !!a;
-  btn.onclick = () => answerQ(Number(Number(slider.value).toFixed(decimalsOf(step))));
+  btn.disabled = true;  // つまみに触るまで押せない
+
+  if (!a) {
+    const unlock = () => { btn.disabled = false; };
+    slider.addEventListener('pointerdown', unlock);
+    slider.addEventListener('input', unlock);
+    btn.onclick = () => answerQ(Number(Number(slider.value).toFixed(decimalsOf(step))));
+  }
 
   wrap.append(out, slider, ends, btn);
   box.appendChild(wrap);
