@@ -124,10 +124,13 @@ tr.level-row td { background: var(--theme-light); color: var(--theme-dark); font
 body.has-sticky { padding-bottom: 0; }
 .sticky-nav.row { position: sticky; bottom: 0; z-index: 5; margin: 16px -16px 0; padding: 10px 16px; background: #fff; border-top: 1px solid var(--theme-line); box-shadow: 0 -2px 6px rgba(0,0,0,0.06); }
 
-/* ランキング：順位の数字は固定幅の枠で中央に置き、「あなた」は右側に続けて出す */
-.rank td.rk { text-align: left; white-space: nowrap; }
-.rank .rn { display: inline-block; width: 2em; text-align: center; }
-.you { display: inline-block; margin-left: 4px; padding: 0 5px; font-size: 0.7rem; background: var(--theme); color: #fff; border-radius: 4px; font-weight: normal; vertical-align: middle; white-space: nowrap; }
+/* 「あなた」は順位の数字の下に置く */
+.rank td.rk { text-align: center; white-space: nowrap; }
+.rank .rn { display: block; }
+.you { display: block; margin: 2px auto 0; width: fit-content; padding: 0 5px; font-size: 0.7rem; background: var(--theme); color: #fff; border-radius: 4px; font-weight: normal; line-height: 1.6; }
+
+/* 表示名のカード内の段落の下余白をなくす */
+#nameCard p { margin-bottom: 0; }
 
 /* 名前入力 */
 .name-input { font-size: 1rem; padding: 8px; width: 100%; max-width: 280px; border: 1px solid var(--theme-line); border-radius: 6px; }

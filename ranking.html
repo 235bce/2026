@@ -80,8 +80,7 @@ function renderNamePart() {
 
 function showPanel() {
   $('nameBox').innerHTML = `
-    <p>ランキングに名前を載せますか。</p>
-    <p class="muted">載せない場合は「匿名」と表示されます。あとから変更できます。</p>
+    <p class="muted">名前を入力しない場合は「匿名」と表示されます。あとから変更できます。</p>
     <div class="row"><input id="rankName" class="name-input" maxlength="12" placeholder="名前（12文字まで）" value="${esc(pref.name || '')}"></div>
     <div class="row">
       <button class="decide" onclick="decideName(true)">載せる</button>
