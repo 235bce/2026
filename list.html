@@ -154,15 +154,18 @@ function renderList(state) {
     tdNo.className = 'col-num';
     tdNo.textContent = pos + 1;
 
-    // 問題文の上に小さくカテゴリを出す
+    // 問題文の右下にカテゴリを置く。問題文に余白がなければカテゴリは次の行の右端に回る
     const tdQ = document.createElement('td');
-    const cat = document.createElement('div');
-    cat.className = 'cat-tag';
-    cat.textContent = QUESTIONS[qi].category || '未分類';
+    const wrap = document.createElement('div');
+    wrap.className = 'qcell';
     const link = document.createElement('a');
     link.href = `index.html?q=${qi}`;
     link.textContent = QUESTIONS[qi].q;
-    tdQ.append(cat, link);
+    const cat = document.createElement('span');
+    cat.className = 'cat-tail';
+    cat.textContent = QUESTIONS[qi].category || '未分類';
+    wrap.append(link, cat);
+    tdQ.appendChild(wrap);
 
     const tdMark = document.createElement('td');
     tdMark.className = 'col-mark';

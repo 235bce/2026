@@ -69,7 +69,6 @@ td a { color: var(--theme-dark); }
 
 /* ランキング：自分の行 */
 tr.me { background: var(--theme-light); font-weight: bold; }
-.you { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); display: inline-block; padding: 0 5px; font-size: 0.7rem; background: var(--theme); color: #fff; border-radius: 4px; font-weight: normal; white-space: nowrap; }
 .rank td:first-child { position: relative; text-align: center; padding-left: 3.4em; }
 .table-wrap { overflow-x: auto; }
 .rank th, .rank td { text-align: center; white-space: nowrap; padding: 6px 4px; font-size: 0.9rem; }
@@ -115,7 +114,6 @@ tr.level-row td { background: var(--theme-light); color: var(--theme-dark); font
 
 /* カテゴリ表示：クイズ画面は進行表示の右側、一覧は問題文の上 */
 .meta .cat-label { font-size: 0.8rem; color: var(--theme-dark); white-space: nowrap; }
-.cat-tag { font-size: 0.75rem; color: #5b6b78; line-height: 1.3; margin-bottom: 2px; }
 
 .card > :first-child { margin-top: 0; }
 .card h2 { margin: 0 0 8px; }
@@ -124,14 +122,19 @@ tr.level-row td { background: var(--theme-light); color: var(--theme-dark); font
 body.has-sticky { padding-bottom: 0; }
 .sticky-nav.row { position: sticky; bottom: 0; z-index: 5; margin: 16px -16px 0; padding: 10px 16px; background: #fff; border-top: 1px solid var(--theme-line); box-shadow: 0 -2px 6px rgba(0,0,0,0.06); }
 
-/* 「あなた」は順位の数字の下に置く */
-.rank td.rk { text-align: center; white-space: nowrap; }
-.rank .rn { display: block; }
-.you { display: block; margin: 2px auto 0; width: fit-content; padding: 0 5px; font-size: 0.7rem; background: var(--theme); color: #fff; border-radius: 4px; font-weight: normal; line-height: 1.6; }
-
 /* 表示名のカード内の段落の下余白をなくす */
 #nameCard p { margin-bottom: 0; }
 
 /* 名前入力 */
 .name-input { font-size: 1rem; padding: 8px; width: 100%; max-width: 280px; border: 1px solid var(--theme-line); border-radius: 6px; }
 .small { font-size: 0.85rem; padding: 2px 8px; }
+
+/* ランキング：順位の数字の下に「あなた」を置く */
+.rank td.rk { text-align: center; white-space: nowrap; padding: 4px; }
+.rank .rn { display: block; line-height: 1.3; }
+.you { display: block; width: fit-content; margin: 0 auto; padding: 0 3px; font-size: 0.65rem; background: var(--theme); color: #fff; border-radius: 3px; font-weight: normal; line-height: 1.5; }
+
+/* 問題一覧：カテゴリは問題文の右下。余白がなければ次の行の右端に回る */
+.qcell { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 8px; }
+.qcell a { flex: 0 1 auto; min-width: 0; }
+.cat-tail { margin-left: auto; font-size: 0.7rem; color: #5b6b78; line-height: 1.3; white-space: nowrap; }

@@ -114,14 +114,15 @@ async function decideName(useName) {
 }
 
 // 自分の番号と一致する行には「あなた」を順位の右側に付ける
+// 自分の番号と一致する行には「あなた」を順位の数字の下に付ける
 function rankingTable(list) {
   if (list.length === 0) return '<p class="muted">まだ記録がありません。</p>';
   const rows = list.map(r => {
     const isMe = me && r.code === me;
     const you = isMe ? '<span class="you">あなた</span>' : '';
-    return `<tr class="${isMe ? 'me' : ''}"><td class="rk"><span class="rn">${r.rank}</span>${you}</td><td>${esc(r.name || '匿名')}</td><td>${r.correct}</td><td>${r.total}</td><td>${esc(r.date)}</td></tr>`;
+    return `<tr class="${isMe ? 'me' : ''}"><td class="rk"><span class="rn">${r.rank}</span>${you}</td><td>${esc(r.name || '匿名')}</td><td>${r.correct}/${r.total}</td><td>${esc(r.date)}</td></tr>`;
   }).join('');
-  return `<table class="rank"><tr><th>順位</th><th>名前</th><th>正解</th><th>回答数</th><th>日付</th></tr>${rows}</table>`;
+  return `<table class="rank"><tr><th>順位</th><th>名前</th><th>成績</th><th>日付</th></tr>${rows}</table>`;
 }
 
 async function loadRanking(kind, elId) {
