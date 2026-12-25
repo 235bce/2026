@@ -154,16 +154,24 @@ function renderList(state) {
     tdNo.className = 'col-num';
     tdNo.textContent = pos + 1;
 
-    // 問題文の右下にカテゴリを置く。問題文に余白がなければカテゴリは次の行の右端に回る
+    // 問題文の末尾の空きに分野ラベルを回り込ませる。分野ごとに色を変える
+    const catClass = {
+      'プロフィール': 'cat-profile',
+      '学校': 'cat-school',
+      '食・生活': 'cat-food',
+      '趣味': 'cat-hobby',
+      'エンタメ・趣味': 'cat-hobby'
+    };
+    const catName = QUESTIONS[qi].category || '未分類';
     const tdQ = document.createElement('td');
     const wrap = document.createElement('div');
-    wrap.className = 'qcell';
+    wrap.className = 'qtext';
     const link = document.createElement('a');
     link.href = `index.html?q=${qi}`;
     link.textContent = QUESTIONS[qi].q;
     const cat = document.createElement('span');
-    cat.className = 'cat-tail';
-    cat.textContent = QUESTIONS[qi].category || '未分類';
+    cat.className = 'cat-tail ' + (catClass[catName] || 'cat-none');
+    cat.textContent = catName === 'エンタメ・趣味' ? '趣味' : catName;
     wrap.append(link, cat);
     tdQ.appendChild(wrap);
 
