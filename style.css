@@ -80,7 +80,8 @@ body.has-sticky { padding-bottom: 0; }
 /* 選択肢：同じ高さ、文字は中央 */
 .choices { margin-top: 8px; }
 .choices button {
-  font-weight: bold;
+  font-weight: 500;
+  font-size: 0.95rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -173,3 +174,6 @@ tr.me { background: var(--theme-light); font-weight: bold; }
 .stat tr.bar-r td { padding: 2px 4px 8px; }
 .bar { height: 10px; background: #e6f0f6; border-radius: 5px; overflow: hidden; }
 .bar-fill { height: 100%; background: var(--theme); }
+
+/* 問題文：選択肢より先に目に入るように大きく太く、下に余白を取る */
+#question { font-size: 1.25rem; font-weight: 700; line-height: 1.5; color: #1B2A36; margin: 12px 0 18px; }
