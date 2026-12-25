@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KILLAのクイズ 成績</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="has-sticky">
+
+<h1>成績</h1>
+
+<div class="card" id="box"><p class="muted">読み込み中です。</p></div>
+
+<div class="sticky-nav row">
+  <a class="btn" href="ranking.html">ランキング</a>
+  <a class="btn" href="index.html">クイズに戻る</a>
+</div>
+
+<script src="questions.js"></script>
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwSkQiE2v7xl7yo2WFPZCpTO3EWNOH6pzUiHmT7rQCiVwsOuidDOj_TK1DO6pKCu6C7NA/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// 選んだ値を文字にする。4択・選択式は選択肢の文字、バーは数値と単位
+function labelOf(item, v) {
+  if (v === undefined || v === null) return '';
+  if ((item.type || 'choice') === 'range') return `${v}${item.unit || ''}`;
+  return item.choices[v];
+}
+
+function correctLabelOf(item) {
+  if ((item.type || 'choice') === 'range') return `${item.answer}${item.unit || ''}`;
+  return item.choices[item.answer];
+}
+
+function render(d) {
+  const rows = d.qOrder.map((qi, pos) => {
+    const item = QUESTIONS[qi];
+    const a = d.answers[qi];
+    if (!a) {
+      return `<tr><td class="col-num">${pos + 1}</td><td>${esc(item.q)}</td><td class="muted">未回答</td><td class="col-mark">-</td></tr>`;
+    }
+    const mark = a.ok ? '○' : '×';
+    const mine = esc(labelOf(item, a.chosen));
+    const right = a.ok ? '' : `<div class="muted">正解：${esc(correctLabelOf(item))}</div>`;
+    return `<tr><td class="col-num">${pos + 1}</td><td>${esc(item.q)}</td><td>${mine}${right}</td><td class="col-mark">${mark}</td></tr>`;
+  }).join('');
+
+  $('box').innerHTML = `
+    <h2>${esc(d.name)}さんの成績</h2>
+    <p>${d.correct}/${d.total} 問</p>
+    <table>
+      <tr><th class="col-num">番号</th><th>問題</th><th>回答</th><th class="col-mark">正誤</th></tr>
+      ${rows}
+    </table>`;
+}
+
+async function load() {
+  const id = new URLSearchParams(location.search).get('id') || '';
+  try {
+    const r = await fetch(`${GAS_URL}?action=detail&id=${encodeURIComponent(id)}`);
+    const d = await r.json();
+    if (!d.ok) {
+      $('box').innerHTML = `<p class="muted">${d.error === 'private' ? 'この成績は公開されていません。' : '成績が見つかりませんでした。'}</p>`;
+      return;
+    }
+    render(d);
+  } catch (e) {
+    $('box').innerHTML = '<p class="muted">成績の取得に失敗しました。</p>';
+  }
+}
+
+load();
+</script>
+</body>
+</html>
