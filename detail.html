@@ -42,7 +42,6 @@ function render(d) {
     '学校': 'cat-school',
     '食・生活': 'cat-food',
     '趣味': 'cat-hobby',
-    'エンタメ・趣味': 'cat-hobby'
   };
 
   const rows = d.qOrder.map((qi, pos) => {
@@ -50,7 +49,7 @@ function render(d) {
     const a = d.answers[qi];
     const mark = a ? (a.ok ? '○' : '×') : '-';
     const catName = item.category || '未分類';
-    const label = catName === 'エンタメ・趣味' ? '趣味' : catName;
+    const label = catName;
     return `<tr>
       <td class="col-num">${pos + 1}</td>
       <td class="q">${esc(item.q)}</td>

@@ -160,7 +160,6 @@ function renderList(state) {
       '学校': 'cat-school',
       '食・生活': 'cat-food',
       '趣味': 'cat-hobby',
-      'エンタメ・趣味': 'cat-hobby'
     };
     const catName = QUESTIONS[qi].category || '未分類';
     const tdQ = document.createElement('td');
@@ -171,7 +170,7 @@ function renderList(state) {
     link.textContent = QUESTIONS[qi].q;
     const cat = document.createElement('span');
     cat.className = 'cat-tail ' + (catClass[catName] || 'cat-none');
-    cat.textContent = catName === 'エンタメ・趣味' ? '趣味' : catName;
+    cat.textContent = catName;
     wrap.append(link, cat);
     tdQ.appendChild(wrap);
 

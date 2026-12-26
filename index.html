@@ -29,6 +29,8 @@
     <div class="muted" id="progress"></div>
     <div class="cat-label" id="category"></div>
   </div>
+  <div class="prog"><div class="prog-fill" id="progFill"></div></div>
+  <div class="muted" id="levelLine"></div>
   <p id="question"></p>
   <div id="choices" class="choices"></div>
 
@@ -55,6 +57,7 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwSkQiE2v7xl7yo2WFPZCpT
 const STATE_KEY = 'killaQuizState';
 const TOTAL = QUESTIONS.length;
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // 紛らわしい文字を除く
+const CAT_CLASS = { 'プロフィール': 'cat-profile', '学校': 'cat-school', '食・生活': 'cat-food', '趣味': 'cat-hobby' };
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -293,10 +296,13 @@ function render() {
   const qv = $('quizView');
   for (let l = 1; l <= LEVEL_MAX; l++) qv.classList.toggle('lv' + l, l === lv);
 
-  $('progress').innerHTML = `第${state.idx + 1}問 / 全${TOTAL}問<br><span class="level">難易度 ${stars(lv)}</span>`;
-  $('category').textContent = catOf(qi);
+  $('progress').textContent = `第${state.idx + 1}問 / 全${TOTAL}問`;
+  $('levelLine').innerHTML = `難易度 <span class="level">${stars(lv)}</span>`;
+  $('progFill').style.width = `${((state.idx + 1) / TOTAL) * 100}%`;
+  const cat = catOf(qi);
+  $('category').innerHTML = `<span class="cat-tag ${CAT_CLASS[cat] || 'cat-none'}">${esc(cat)}</span>`;
   $('question').textContent = item.q;
-
+  
   const box = $('choices');
   box.className = 'choices';
   box.innerHTML = '';
